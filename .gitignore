@@ -1,0 +1,24 @@
+# ===== Xuat build =====
+target/
+build/
+dist/
+
+# ===== NetBeans =====
+nbproject/private/
+nbbuild/
+nbdist/
+
+# ===== IDE ca nhan =====
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# ===== Cau hinh chua mat khau (TUYET DOI khong commit) =====
+db-local.properties
+
+# ===== Log & file tam =====
+*.log
+*.tmp
