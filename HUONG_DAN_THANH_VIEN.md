@@ -22,8 +22,9 @@
 - [PHẦN H – Kiểm tra kết nối Java với MySQL](#phần-h--kiểm-tra-kết-nối-java-với-mysql)
 - [PHẦN I – Kiểm tra và Build project bằng Maven](#phần-i--kiểm-tra-và-build-project-bằng-maven)
 - [PHẦN J – Chạy ứng dụng Java Swing](#phần-j--chạy-ứng-dụng-java-swing)
-- [PHẦN K – Quy trình làm việc nhóm qua Git & GitHub & Phân công Branch](#phần-k--quy-trình-làm-việc-nhóm-qua-git--github--phân-công-branch)
-- [PHẦN L – Checklist hoàn thành](#phần-l--checklist-hoàn-thành)
+- [PHẦN K – Quy ước thiết kế giao diện bằng GUI Builder (Matisse)](#phần-k--quy-ước-thiết-kế-giao-diện-bằng-gui-builder-matisse)
+- [PHẦN L – Quy trình làm việc nhóm qua Git & GitHub & Phân công Branch](#phần-l--quy-trình-làm-việc-nhóm-qua-git--github--phân-công-branch)
+- [PHẦN M – Checklist hoàn thành](#phần-m--checklist-hoàn-thành)
 
 ---
 
@@ -93,8 +94,8 @@ Maven giúp quản lý thư viện tự động (như driver MySQL) mà không c
 NetBeans là IDE được khuyên dùng để phát triển giao diện Java Swing trong đồ án.
 
 1. **Tải và cài đặt NetBeans:**
-   - Truy cập: [Apache NetBeans Download](https://netbeans.apache.org/front/main/download/).
-   - Tải và cài đặt phiên bản mới nhất dành cho Windows.
+   - Tải **NetBeans 32** (phiên bản đã xác nhận chạy được GUI Builder trên project Maven này): [Apache NetBeans Download](https://netbeans.apache.org/front/main/download/nb32/).
+   - Nếu NetBeans của bạn đã có sẵn, đảm bảo **cùng phiên bản 32** với cả nhóm (xem PHẦN K).
 2. **Cấu hình Java Platform trong NetBeans:**
    - Khởi động NetBeans.
    - Trên thanh menu, chọn **Tools** ➔ **Java Platforms**.
@@ -244,7 +245,78 @@ Lớp `connection.DBConnection.java` cung cấp phương thức `main()` để k
 
 ---
 
-## PHẦN K – Quy trình làm việc nhóm qua Git & GitHub & Phân công Branch
+## PHẦN K – Quy ước thiết kế giao diện bằng GUI Builder (Matisse)
+
+> **Đã xác nhận thực tế (20/12/2026):** GUI Builder của NetBeans (Swing GUI Forms / Matisse) **hoạt động được trên project Maven này**. Mỗi Form gồm 2 file cùng tên: `TenClass.java` + `TenClass.form`. **Không cần thêm dependency vào `pom.xml`.**
+> Tuy nhiên, mỗi panel (MoviePanel, ShowtimePanel, ...) vẫn đang là Java code thủ công. **Việc chuyển panel sang Form là TỰ NGUYỆN từng người / từng panel**, không bắt buộc cả project. Xem quy định trong `QuyUoc.md` (mục *Quy ước GUI Builder*).
+
+### 1. Tạo một JPanel Form mới
+1. Mở NetBeans, cây project, trỏ đến package `ui` (đường dẫn `src/main/java/ui`).
+2. Chuột phải vào thư mục `ui` ➔ **New** ➔ **Java Swing** ➔ chọn **JPanel** ➔ nhập tên (ví dụ `MyFormPanel`) ➔ nhấn *Finish*.
+3. NetBeans tạo **cùng lúc** 2 file: `MyFormPanel.java` + `MyFormPanel.form` nằm cạnh nhau trong package `ui`.
+4. *Với class panel ĐANG CÓ SẴN* (ví dụ `MoviePanel.java`): chuột phải vào file `.java` ➔ **Create Form for Class...** (nếu menu có) để thêm file `.form` tương ứng.
+
+### 2. Chuyển đổi giữa tab Design và Source
+- Trên cùng editor, đầu màn hình có 2 tab: **Design** (khung kéo-thả) và **Source** (code Java).
+- Nhấn **Design** để kéo-thả component, nhấn **Source** để viết code xử lý.
+- Mọi thay đổi trong Design sẽ tự sinh lại vùng *Generated Code* trong Source — **đó là lý do không được sửa tay vùng này**.
+
+### 3. Kéo-thả các component
+- Thanh công cụ component nằm ở **phải màn hình** (Component Palette): nhóm *Basic*, *Buttons*, *Tables*...
+- Kéo component thả lên canvas:
+  - **JLabel** – ghi chú/nhãn tiêu đề (vd `lblTitle`).
+  - **JTextField** – nhập 1 dòng (vd `txtMovieName`).
+  - **JButton** – nút bấm (vd `btnAdd`).
+  - **JTable** – bảng dữ liệu (vd `tblMovies`). *Mẹo: luôn bọc JTable trong một **JScrollPane** (kéo JScrollPane lên, kéo JTable vào trong nó) để có thanh cuộn khi dữ liệu dài.*
+  - Các component khác: **JComboBox** (chọn phim, chọn suất chiếu), **JCheckBox**, **JTextArea** (mô tả dài), **JDateChooser** không có sẵn – dùng JTextField cho ngày.
+
+### 4. Đặt tên biến component (BẮT BUỘC)
+Tên biến = tiền tố loại component + camelCase, để đọc code không cần nhìn lại Form:
+
+| Tiền tố | Component | Ví dụ |
+|---|---|---|
+| `lbl` | JLabel | `lblMovieName` |
+| `txt` | JTextField | `txtMovieName` |
+| `btn` | JButton | `btnAdd`, `btnSearch` |
+| `tbl` | JTable | `tblMovies` |
+| `cbo` | JComboBox | `cboMovies` |
+| `pan` | JPanel | `panForm` |
+| `chk` | JCheckBox | `chkAvailable` |
+
+Khi đặt tên: nhấn đúp vào component trên canvas (tab Design) ➔ đổi tên ở khung *Properties* bên phải (trường *Name*) ➔ tên này chính là tên biến Java được sinh ra.
+
+### 5. Xử lý sự kiện nút bấm
+1. Trong tab **Design**, nhấn **đúp chuột** lên nút (vd `btnAdd`) ➔ NetBeans tự sinh method `btnAddActionPerformed(ActionEvent e)` và chèn vào class.
+2. Bên trong method đó, viết logic của bạn (gọi DAO, kiểm tra dữ liệu...):
+   ```java
+   private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {
+       // 1. Validate đầu vào
+       if (txtMovieName.getText().isBlank()) {
+           JOptionPane.showMessageDialog(this, "Tên phim không được để trống!");
+           return;
+       }
+       // 2. Gọi DAO (KHÔNG viết SQL ở đây)
+       Movie m = new Movie(0, txtMovieName.getText(), txtGenre.getText(),
+               Integer.parseInt(txtDuration.getText()),
+               Integer.parseInt(txtYear.getText()), txtDesc.getText());
+       new MovieDAO().insertMovie(m);
+       // 3. Làm mới bảng
+       refreshTable();
+   }
+   ```
+3. *Lưu ý:* method sự kiện này được Matisse sinh ra nhưng **bạn tự viết nội dung bên trong** — nó nằm ngoài vùng *Generated Code*.
+
+### 6. Quy tắc vàng cho GUI Builder (đọc kỹ!)
+- ⛔ **KHÔNG** tự chỉnh sửa thủ công vùng *Generated Code* (đoạn `initComponents()` và các khai báo biến có đánh dấu `<editor-fold defaultstate="collapsed" desc="Generated Code">`) — thay đổi layout phải làm trong tab **Design**, Matisse sẽ sinh lại code.
+- ✅ **Commit cả 2 file** `.java` **và** `.form` cùng 1 commit (thiếu 1 file, máy người khác sẽ vỡ Form).
+- ✅ **Toàn nhóm dùng NetBeans 32** để tránh khác biệt định dạng file `.form` giữa các máy.
+- ✅ **Mỗi Form có đúng 1 người phụ trách** (theo phân công ở PHẦN L). Không chỉnh sửa Form của người khác.
+- ✅ **Phạm vi:** Matisse chỉ quản lý *thiết kế giao diện*. DAO, Model, `DBConnection`, logic nghiệp vụ **vẫn viết Java thủ công** như quy tắc hiện hành.
+- ✅ **Giữ nguyên** constructor không-tham-số, tên class và các phương thức công khai của panel để `MainFrame` và các thành viên khác không bị vỡ tích hợp.
+
+---
+
+## PHẦN L – Quy trình làm việc nhóm qua Git & GitHub & Phân công Branch
 
 Để đảm bảo không xảy ra xung đột (conflict) mã nguồn giữa 5 thành viên, nhóm tuân thủ nghiêm ngặt quy trình làm việc với Git và phân công branch cụ thể:
 
@@ -273,11 +345,13 @@ Lớp `connection.DBConnection.java` cung cấp phương thức `main()` để k
    git commit -m "feat(movie): hoàn thành giao diện quản lý phim"
    git push origin feature/movie
    ```
+    - *Nếu bạn có dùng GUI Builder (Matisse):* `git add .` phải bao gồm **cả** file `.java` **và** `.form` của Form — kiểm tra bằng `git status` trước khi commit. Không bao giờ commit chỉ 1 trong 2.
+
 4. **Tạo Pull Request:** Truy cập GitHub và tạo PR từ nhánh cá nhân của bạn vào nhánh `develop` để nhóm review trước khi gộp code.
 
 ---
 
-## PHẦN L – Checklist hoàn thành
+## PHẦN M – Checklist hoàn thành
 
 Đánh dấu `[x]` vào các ô bên dưới sau khi bạn đã hoàn thành từng bước:
 
@@ -290,3 +364,5 @@ Lớp `connection.DBConnection.java` cung cấp phương thức `main()` để k
 - [ ] Đã chạy thử `DBConnection.java` và nhận thông báo kết nối thành công.
 - [ ] Đã chạy lệnh `mvn clean compile` đạt kết quả `BUILD SUCCESS`.
 - [ ] Đã chạy thử ứng dụng Java Swing `Main.java` hiển thị thành công 5 tab giao diện.
+- [ ] *(Nếu dùng GUI Builder)* Đã thiết kế Form bằng NetBeans 32, đặt tên component theo quy ước `lbl/txt/btn/tbl/cbo` và không sửa tay vùng *Generated Code*.
+- [ ] *(Nếu dùng GUI Builder)* Đã commit đồng bộ cả 2 file `.java` + `.form` của Form cùng một commit.
