@@ -1,302 +1,278 @@
-# 📖 HƯỚNG DẪN THỰC HÀNH & LÀM VIỆC NHÓM
+# 📖 HƯỚNG DẪN CÀI ĐẶT VÀ VẬN HÀNH DỰ ÁN CHO THÀNH VIÊN
 ## Đồ án: Cinema Management System (Quản lý Suất chiếu Phim và Đặt vé)
-**Công nghệ:** Java, Java Swing, JDBC, MySQL, Apache NetBeans, Maven, Git & GitHub  
+
+**Công nghệ sử dụng:** Java, Java Swing, JDBC, MySQL, Apache NetBeans, Maven, Git & GitHub  
 **Quy mô nhóm:** 5 thành viên (Lân, Quốc, Hùng, Khải, Tú)  
 
 ---
 
-> ⚠️ **LƯU Ý QUAN TRỌNG CHO TẤT CẢ THÀNH VIÊN:**
-> - Tài liệu này là cẩm nang bắt buộc phải đọc kỹ trước khi bắt tay vào viết code.
-> - Đồ án sử dụng mô hình 3 lớp (UI ➔ DAO ➔ Database) thông qua JDBC.
-> - Tuyệt đối **không** viết câu lệnh SQL trực tiếp trong các lớp giao diện (UI).
-> - Phải tuân thủ tuyệt đối quy trình Git và phân công nhiệm vụ để tránh xung đột mã nguồn (conflict).
+> ⚠️ **LƯU Ý QUAN TRỌNG:** 
+> Tài liệu này được biên soạn theo hình thức **cầm tay chỉ việc** dành cho các thành viên mới bắt đầu. Hãy đọc kỹ và thực hiện lần lượt từng bước, tuyệt đối không bỏ qua các bước kiểm tra (verify).
 
 ---
 
-## 📌 PHẦN I – CHUẨN BỊ MÔI TRƯỜNG CHO TẤT CẢ THÀNH VIÊN
-
-Trước khi clone project, mọi thành viên phải cài đặt đầy đủ các phần mềm sau trên máy tính cá nhân (Windows 10/11):
-
-### 1. JDK 17 (Java Development Kit)
-- **Công dụng:** Môi trường biên dịch và chạy mã nguồn Java.
-- **Link tải:** [Oracle JDK 17](https://www.oracle.com/java/technologies/downloads/#java17) hoặc [Eclipse Temurin JDK 17](https://adoptium.net/).
-- **Cách cài:** Chạy file cài đặt, chọn mặc định. Đảm bảo biến môi trường `JAVA_HOME` đã trỏ tới thư mục cài đặt JDK và `PATH` chứa `%JAVA_HOME%\bin`.
-- **Kiểm tra trên CMD / PowerShell:**
-  ```bash
-  java -version
-  javac -version
-  ```
-  *(Phải hiển thị phiên bản `17.x.x`)*.
-
-### 2. Apache NetBeans (Ưu tiên bản 17 hoặc 20+)
-- **Công dụng:** IDE chính để viết code Java Swing và quản lý dự án Maven.
-- **Link tải:** [Apache NetBeans Releases](https://netbeans.apache.org/front/main/download/).
-- **Cách cài:** Cài đặt xong, khởi động NetBeans và cấu hình trỏ tới đường dẫn JDK 17 nếu chưa nhận diện tự động.
-
-### 3. Git for Windows
-- **Công dụng:** Quản lý mã nguồn phiên bản (Version Control).
-- **Link tải:** [Git for Windows](https://git-scm.com/download/win).
-- **Cách cài:** Cài đặt theo các bước mặc định (Next -> Next), chọn `Git from the command line and also from 3rd-party software`.
-- **Kiểm tra trên CMD / PowerShell:**
-  ```bash
-  git --version
-  ```
-
-### 4. MySQL Server 8.x & MySQL Workbench
-- **Công dụng:** Hệ quản trị cơ sở dữ liệu lưu trữ phim, suất chiếu, vé đã đặt.
-- **Link tải:** [MySQL Community Server](https://dev.mysql.com/downloads/mysql/) & [MySQL Workbench](https://dev.mysql.com/downloads/workbench/).
-- **Cách cài:** Cài đặt MySQL Server (ghi nhớ mật khẩu tài khoản `root`, cổng mặc định `3306`) và MySQL Workbench để quản lý trực quan.
-
-### 5. Apache Maven
-- **Công dụng:** Quản lý thư viện tự động (như MySQL JDBC Driver).
-- *Lưu ý trong dự án:* NetBeans đã tích hợp sẵn Maven bên trong, tuy nhiên bạn cũng có thể cài Maven rời nếu muốn chạy lệnh qua Terminal.
-- **Kiểm tra trên CMD / PowerShell:**
-  ```bash
-  mvn -version
-  ```
+## 📑 MỤC LỤC
+- [PHẦN A – Chuẩn bị và cài đặt JDK 21](#phần-a--chuẩn-bị-và-cài-đặt-jdk-21)
+- [PHẦN B – Cài đặt Apache Maven 3.10.3](#phần-b--cài-đặt-apache-maven-3103)
+- [PHẦN C – Cài đặt và cấu hình Apache NetBeans](#phần-c--cài-đặt-và-cấu-hình-apache-netbeans)
+- [PHẦN D – Cài đặt MySQL Server 8 và MySQL Workbench](#phần-d--cài-đặt-mysql-server-8-và-mysql-workbench)
+- [PHẦN E – Tạo Cơ sở dữ liệu từ file SQL](#phần-e--tạo-cơ-sở-dữ-liệu-từ-file-sql)
+- [PHẦN F – Tìm hiểu về JDBC và MySQL Connector/J trong Maven](#phần-f--tìm-hiểu-về-jdbc-và-mysql-connectorj-trong-maven)
+- [PHẦN G – Cấu hình tệp kết nối local (`db-local.properties`)](#phần-g--cấu-hình-tệp-kết-nối-local-db-localproperties)
+- [PHẦN H – Kiểm tra kết nối Java với MySQL](#phần-h--kiểm-tra-kết-nối-java-với-mysql)
+- [PHẦN I – Kiểm tra và Build project bằng Maven](#phần-i--kiểm-tra-và-build-project-bằng-maven)
+- [PHẦN J – Chạy ứng dụng Java Swing](#phần-j--chạy-ứng-dụng-java-swing)
+- [PHẦN K – Quy trình làm việc nhóm qua Git & GitHub](#phần-k--quy-trình-làm-việc-nhóm-qua-git--github)
+- [PHẦN L – Checklist hoàn thành](#phần-l--checklist-hoàn-thành)
 
 ---
 
-## 📌 PHẦN II – CLONE PROJECT VÀ THIẾT LẬP LẦN ĐẦU
+## PHẦN A – Chuẩn bị và cài đặt JDK 21
 
-1. Đăng nhập tài khoản GitHub cá nhân và kiểm tra email xác nhận lời mời tham gia repository riêng tư: **`NguCod/CinemaManagement`**.
-2. Mở **Command Prompt (CMD)** hoặc **PowerShell**, trỏ đến thư mục bạn muốn lưu đồ án (ví dụ `F:\`).
-3. Clone project về máy:
-   ```bash
-   git clone https://github.com/NguCod/CinemaManagement.git
-   cd CinemaManagement
+Dự án sử dụng **JDK 21** làm môi trường phát triển chính và biên dịch mã nguồn tương thích với chuẩn Java 17.
+
+1. **Tải bộ cài JDK 21:**
+   - Truy cập trang chính thức: [Oracle JDK 21 Downloads](https://www.oracle.com/java/technologies/downloads/#java21).
+   - Chọn tab **Windows**, tải xuống tệp cài đặt **Windows x64 Installer** (ví dụ: `jdk-21_windows-x64_bin.exe`).
+2. **Cài đặt:**
+   - Nhấp đúp vào tệp vừa tải và làm theo hướng dẫn (Next ➔ Next).
+   - Ghi nhớ thư mục cài đặt mặc định hoặc đổi sang thư mục riêng của bạn (ví dụ: `F:\jdk21`).
+3. **Cấu hình biến môi trường (Environment Variables trên Windows):**
+   - Nhấn phím Windows, gõ tìm kiếm `Environment Variables` chọn *Edit the system environment variables*.
+   - Nhấn nút **Environment Variables...** ở góc dưới bên phải.
+   - Tại mục *System variables*, nhấn **New...** để tạo biến môi trường mới:
+     - Variable name: `JAVA_HOME`
+     - Variable value: `F:\jdk21` *(Thay bằng đường dẫn thực tế trên máy bạn)*
+   - Tìm biến `Path` trong danh sách System variables, nhấn **Edit...**, chọn **New** và thêm dòng sau vào:
+     `%JAVA_HOME%\bin`
+   - Nhấn **OK** để lưu lại tất cả các cửa sổ.
+4. **Kiểm tra trên PowerShell:**
+   - Mở một cửa sổ **PowerShell mới** (nếu đang mở sẵn PowerShell cũ, hãy tắt đi mở lại) và nhập các lệnh sau:
+     ```powershell
+     java -version
+     javac -version
+     where.exe java
+     $env:JAVA_HOME
+     ```
+   - **Kết quả mong đợi:** Hiển thị phiên bản Java 21 (`java version "21..."`), đường dẫn `where.exe` trỏ đúng vào thư mục cài đặt và `$env:JAVA_HOME` trả về đúng đường dẫn.
+   - *Lưu ý:* Nếu máy bạn có cài phiên bản Java cũ hơn, hãy kiểm tra thứ tự trong `Path` (đưa dòng `%JAVA_HOME%\bin` lên trên cùng). Nếu cần thay đổi tạm thời trong cửa sổ PowerShell hiện tại, chạy lệnh:
+     ```powershell
+     $env:Path = "$env:JAVA_HOME\bin;$env:Path"
+     ```
+
+---
+
+## PHẦN B – Cài đặt Apache Maven 3.10.3
+
+Maven giúp quản lý thư viện tự động (như driver MySQL) mà không cần thủ công copy tệp JAR.
+
+1. **Tải Apache Maven:**
+   - Truy cập trang chính thức: [Apache Maven Download](https://maven.apache.org/download.cgi).
+   - Tìm mục *Files*, tải xuống tệp **Binary zip archive** (ví dụ: `apache-maven-3.10.3-bin.zip`). *Không* tải tệp Source.
+2. **Cài đặt:**
+   - Giải nén tệp zip vừa tải vào một thư mục trên máy tính (ví dụ: `F:\apache-maven-3.10.3`).
+3. **Cấu hình biến môi trường:**
+   - Mở lại cửa sổ *Environment Variables*.
+   - Nhấn **New...** tại System variables:
+     - Variable name: `MAVEN_HOME`
+     - Variable value: `F:\apache-maven-3.10.3` *(Thay bằng đường dẫn thực tế)*
+   - Chỉnh sửa biến `Path`, thêm dòng mới:
+     `%MAVEN_HOME%\bin`
+   - Nhấn **OK** để lưu.
+4. **Kiểm tra trên PowerShell:**
+   - Mở cửa sổ **PowerShell mới** và nhập:
+     ```powershell
+     mvn -version
+     ```
+   - **Kết quả mong đợi:** Hiển thị thông tin phiên bản Apache Maven 3.10.3, Java version 21, và `Maven home` trỏ đúng đến thư mục giải nén.
+
+---
+
+## PHẦN C – Cài đặt và cấu hình Apache NetBeans
+
+NetBeans là IDE được khuyên dùng để phát triển giao diện Java Swing trong đồ án.
+
+1. **Tải và cài đặt NetBeans:**
+   - Truy cập: [Apache NetBeans Download](https://netbeans.apache.org/front/main/download/).
+   - Tải và cài đặt phiên bản mới nhất dành cho Windows.
+2. **Cấu hình Java Platform trong NetBeans:**
+   - Khởi động NetBeans.
+   - Trên thanh menu, chọn **Tools** ➔ **Java Platforms**.
+   - Nhấn nút **Add Platform...**, chọn **Java Standard Edition**, nhấn *Next*.
+   - Trỏ đường dẫn đến thư mục cài đặt JDK 21 của bạn (`F:\jdk21`), nhấn *Finish*.
+3. **Mở project trong NetBeans:**
+   - Chọn **File** ➔ **Open Project...**, duyệt đến thư mục dự án `CinemaManagement` (ví dụ `F:\JavaCuoiKy`), nhấn *Open Project*.
+   - NetBeans sẽ nhận diện đây là project Maven, tự động đọc `pom.xml` và tải về thư viện cần thiết.
+   - Nhấp chuột phải vào tên project chọn **Properties** ➔ mục *Libraries* (hoặc *Build* ➔ *Compile*), đảm bảo **Java Platform** đang chọn là JDK 21.
+   - *Lưu ý quan trọng:* `pom.xml` của project được cấu hình target release là Java 17 (`<maven.compiler.release>17</maven.compiler.release>`), cho phép chạy ổn định trên JDK 17 trở lên mà không cần thay đổi gì.
+
+---
+
+## PHẦN D – Cài đặt MySQL Server 8 và MySQL Workbench
+
+1. **Tải MySQL Installer:**
+   - Truy cập: [MySQL Community Downloads](https://dev.mysql.com/downloads/installer/).
+   - Tải xuống tệp cài đặt cho Windows (chọn bản có dung lượng lớn hơn để có sẵn bộ cài offline).
+2. **Các bước cài đặt qua MySQL Installer:**
+   - Chạy tệp cài đặt.
+   - Tại màn hình *Setup Type*, chọn **Full** (để cài đặt đầy đủ MySQL Server, MySQL Workbench và các công cụ hỗ trợ).
+   - Nhấn *Next* qua các bước kiểm tra yêu cầu và tiến hành *Execute* để cài đặt các gói phần mềm.
+   - Tới bước cấu hình (Configuration):
+     - *Config Type:* Chọn **Development Computer**.
+     - *TCP/IP:* Giữ nguyên cổng mặc định **3306**.
+     - *Authentication Method:* Chọn **Use Strong Password Encryption for Authentication**.
+     - *Accounts and Roles:* Đặt mật khẩu cho tài khoản quản trị **root** (ví dụ: `javacuoiky` hoặc mật khẩu riêng của bạn). **Hãy ghi nhớ mật khẩu này!**
+     - *Windows Service:* Đặt tên dịch vụ là `MySQL80`, chọn *Start the MySQL Server at System Startup*, chọn *Standard System Account*.
+   - Nhấn *Execute* để hoàn tất áp dụng cấu hình.
+3. **Kiểm tra dịch vụ trên Windows:**
+   - Nhấn `Win + R`, gõ `services.msc`, nhấn Enter.
+   - Tìm đến dịch vụ có tên **MySQL80** và đảm bảo trạng thái đang là **Running**.
+
+---
+
+## PHẦN E – Tạo Cơ sở dữ liệu từ file SQL
+
+1. Mở **MySQL Workbench**.
+2. Tại màn hình trang chủ, nhấp vào kết nối **Local instance MySQL80**.
+3. Nhập mật khẩu tài khoản `root` mà bạn đã thiết lập ở Phần D.
+4. Trên thanh menu, chọn **File** ➔ **Open Script...**, trỏ đến tệp `database/cinema_schedule.sql` nằm trong thư mục dự án của bạn (`F:\JavaCuoiKy\database\cinema_schedule.sql`).
+5. Nhấn vào biểu tượng **Sét (Execute)** hoặc nhấn phím `Ctrl + Shift + Enter` để chạy toàn bộ script.
+6. Quan sát khung *Action Output* ở bên dưới để đảm bảo không có thông báo lỗi.
+7. Tại khung *Navigator* bên trái, nhấp chuột phải vào vùng trống và chọn **Refresh All**. Bạn sẽ thấy xuất hiện cơ sở dữ liệu **`cinema_schedule`**.
+8. Mở cửa sổ SQL Query mới và chạy lệnh kiểm tra nhanh:
+   ```sql
+   USE cinema_schedule;
+   SHOW TABLES;
    ```
-4. **Mở project bằng NetBeans:**
-   - Mở NetBeans ➔ Chọn **File** ➔ **Open Project...** ➔ Chọn thư mục `CinemaManagement`.
-   - NetBeans sẽ nhận diện đây là project Maven và tự động tải thư viện `mysql-connector-j` khai báo trong `pom.xml`.
-5. **Kiểm tra build dự án qua Terminal/CMD:**
-   ```bash
+   **Kết quả mong đợi:** Trả về danh sách 3 bảng:
+   - `movies` (Bảng quản lý phim)
+   - `showtimes` (Bảng quản lý suất chiếu)
+   - `bookings` (Bảng quản lý vé đặt)
+
+---
+
+## PHẦN F – Tìm hiểu về JDBC và MySQL Connector/J trong Maven
+
+- **JDBC (Java Database Connectivity):** Là API chuẩn của Java giúp ứng dụng kết nối và thực thi câu lệnh SQL với các hệ quản trị cơ sở dữ liệu quan hệ.
+- **MySQL Connector/J:** Là thư viện driver cung cấp mã nguồn hiện thực hóa JDBC cho MySQL.
+- Trong dự án này, thư viện đã được cấu hình tự động thông qua Maven tại tệp `pom.xml`:
+  ```xml
+  <dependency>
+      <groupId>com.mysql</groupId>
+      <artifactId>mysql-connector-j</artifactId>
+      <version>8.0.33</version>
+  </dependency>
+  ```
+  Bạn **không cần** phải tự tải tệp `.jar` bên ngoài hay add thủ công vào NetBeans. Maven sẽ tự động tải về thư mục cục bộ khi mở project.
+
+---
+
+## PHẦN G – Cấu hình tệp kết nối local (`db-local.properties`)
+
+Để bảo mật thông tin mật khẩu cá nhân và tránh việc vô tình commit mật khẩu lên GitHub, dự án sử dụng tệp cấu hình cục bộ:
+
+1. Tại thư mục gốc của project (`F:\JavaCuoiKy`), tìm tệp mẫu có tên `db-local.properties.example`.
+2. Sao chép (Copy) tệp này và đổi tên bản sao thành **`db-local.properties`** (đặt ngay tại thư mục gốc).
+3. Mở tệp `db-local.properties` bằng bất kỳ trình soạn thảo nào (Notepad, VS Code, NetBeans) và điền thông tin tài khoản MySQL của bạn:
+   ```properties
+   db.user=root
+   db.password=Mật_khẩu_MySQL_của_bạn
+   ```
+4. *Lưu ý:* Tệp `db-local.properties` đã được liệt kê trong `.gitignore`, do đó Git sẽ tự động bỏ qua và **không bao giờ** đưa tệp này lên GitHub.
+
+---
+
+## PHẦN H – Kiểm tra kết nối Java với MySQL
+
+Lớp `connection.DBConnection.java` trong project được thiết kế để tự động đọc cấu hình từ tệp `db-local.properties` hoặc biến môi trường, đồng thời cung cấp phương thức kiểm tra kết nối nhanh.
+
+1. Mở tệp `src/main/java/connection/DBConnection.java` trong NetBeans.
+2. Nhấp chuột phải vào vùng soạn thảo mã nguồn, chọn **Run File** (hoặc nhấn phím `Shift + F6`).
+3. Quan sát cửa sổ **Output** bên dưới NetBeans.
+4. **Kết quả thành công mong đợi:**
+   ```text
+   Dang kiem tra ket noi database 'cinema_schedule'...
+   Ket noi THANH CONG! Database: cinema_schedule
+   ```
+5. **Nếu gặp lỗi phổ biến:**
+   - *Access denied for user 'root'@'localhost':* Sai mật khẩu trong `db-local.properties`. Hãy kiểm tra lại mật khẩu MySQL của bạn.
+   - *Communications link failure:* Dịch vụ MySQL80 chưa được khởi động. Hãy kiểm tra lại `services.msc`.
+   - *Unknown database 'cinema_schedule':* Chưa chạy tệp script `database/cinema_schedule.sql` ở Phần E.
+
+---
+
+## PHẦN I – Kiểm tra và Build project bằng Maven
+
+1. Mở cửa sổ **PowerShell** và chuyển đến thư mục gốc của project:
+   ```powershell
+   cd F:\JavaCuoiKy
+   ```
+2. Chạy lệnh làm sạch và biên dịch project:
+   ```powershell
    mvn clean compile
    ```
-   Nếu màn hình hiển thị `BUILD SUCCESS`, môi trường của bạn đã chuẩn bị hoàn tất!
-
----
-
-## 📌 PHẦN III – THIẾT LẬP MYSQL VÀ DATABASE
-
-1. Khởi động **MySQL Server**.
-2. Mở **MySQL Workbench**, kết nối tới localhost (`root` / mật khẩu của bạn).
-3. Mở file `database/cinema_schedule.sql` có sẵn trong project.
-4. Chạy toàn bộ script (`Ctrl + Shift + Enter`) để tạo cơ sở dữ liệu **`cinema_schedule`** cùng 3 bảng: `movies`, `showtimes`, `bookings` và dữ liệu mẫu.
-5. **Cấu hình kết nối trên máy cá nhân:**
-   - Mở file: `src/main/java/connection/DBConnection.java`.
-   - Kiểm tra thông số kết nối:
-     ```java
-     private static final String URL = "jdbc:mysql://localhost:3306/cinema_schedule?useSSL=false&serverTimezone=UTC&characterEncoding=UTF-8";
-     private static final String USER = "root";
-     private static final String PASS = ""; // Đổi thành mật khẩu MySQL của bạn nếu có
-     ```
-   - **Tuyệt đối không** commit mật khẩu thật lên GitHub. File `DBConnection.java` mặc định để pass rỗng hoặc `root`, nếu máy bạn có mật khẩu riêng, hãy sửa để chạy thử nhưng **không commit** thay đổi này lên nhánh chung nếu không cần thiết.
-
----
-
-## 📌 PHẦN IV – QUY TRÌNH GIT CHUNG CHO NHÓM
-
-### 1. Giải thích nhanh các thuật ngữ Git
-- **Repository (Repo):** Kho chứa toàn bộ mã nguồn của dự án trên GitHub.
-- **Branch (Nhánh):** Các phiên bản làm việc độc lập.
-- **Commit:** Lưu lại một mốc thay đổi mã nguồn kèm thông điệp (message).
-- **Push:** Đẩy code từ máy cá nhân lên GitHub.
-- **Pull:** Tải code mới nhất từ GitHub về máy cá nhân.
-- **Pull Request (PR):** Đề nghị gộp code từ nhánh cá nhân vào nhánh chung (`develop`).
-- **Conflict (Xung đột):** Khi 2 người cùng sửa chung 1 dòng code trong cùng 1 file, Git không tự gộp được và cần con người giải quyết.
-
-### 2. Cấu trúc các nhánh trong dự án
-- **`main`**: Nhánh sản phẩm chính thức, luôn chạy ổn định (không ai code trực tiếp vào đây).
-- **`develop`**: Nhánh tích hợp chính. Mọi tính năng sau khi viết xong sẽ đưa vào đây để kiểm tra.
-- **Nhánh tính năng riêng cho từng thành viên:**
-  - Lân: `feature/movie`
-  - Quốc: `feature/showtime`
-  - Hùng: `feature/booking`
-  - Khải: `feature/booking-management`
-  - Tú: `feature/statistics`
-
-### 3. Quy trình làm việc hàng ngày của mỗi thành viên
-Trước khi bắt đầu code mỗi ngày, hãy cập nhật code mới nhất từ nhóm:
-```bash
-git switch develop
-git pull origin develop
-
-# Chuyển sang nhánh cá nhân của bạn (ví dụ của Lân):
-git switch feature/movie
-git merge develop
-```
-
-Sau khi viết xong code và test chạy thử thành công:
-```bash
-git status
-git add .
-git commit -m "feat(movie): hoan thien chuc nang them sua xoa phim"
-git push origin feature/movie
-```
-
-Sau khi push lên GitHub, truy cập vào đường dẫn repository trên web, tạo một **Pull Request** từ nhánh `feature/movie` vào `develop`, mô tả rõ công việc đã làm và đợi nhóm trưởng / thành viên khác review rồi bấm **Merge**.
-
----
-
-## 📌 PHẦN V – HƯỚNG DẪN CHI TIẾT CHO TỪNG THÀNH VIÊN
-
----
-
-### 1. Lân – Quản lý Phim
-- **Nhiệm vụ:** Xây dựng tính năng quản lý danh sách phim (Thêm, Sửa, Xóa, Tìm kiếm).
-- **Các file phụ trách:**
-  - `src/main/java/model/Movie.java`
-  - `src/main/java/dao/MovieDAO.java`
-  - `src/main/java/ui/MoviePanel.java`
-- **Các bước thực hiện:**
-  1. Đọc cấu trúc bảng `movies` trong `database/cinema_schedule.sql`.
-  2. Kiểm tra `Movie.java` (đã có model cơ bản, bổ sung nếu cần).
-  3. Hoàn thiện các câu lệnh SQL sử dụng `PreparedStatement` trong `MovieDAO.java` (`getAllMovies`, `searchMovies`, `insertMovie`, `updateMovie`, `deleteMovie`).
-  4. Thiết kế giao diện `MoviePanel.java` (dùng `JTable` hiển thị danh sách, các ô nhập liệu `JTextField`, các nút `JButton`: Thêm, Sửa, Xóa, Tìm kiếm).
-  5. Viết sự kiện (ActionListener) cho các nút, kiểm tra dữ liệu đầu vào (validate không để trống, thời lượng phải là số nguyên dương).
-  6. Kiểm thử giao diện và thao tác với MySQL.
-  7. Commit và push lên nhánh `feature/movie`.
-- **Phối hợp:** Cần thông báo cho Quốc vì Quốc cần danh sách phim (`Movie`) để hiển thị combobox trong Quản lý Suất chiếu.
-
----
-
-### 2. Quốc – Quản lý Suất chiếu
-- **Nhiệm vụ:** Xây dựng tính năng quản lý suất chiếu phim (Thêm, Sửa, Xóa suất chiếu, kiểm tra trùng lịch phòng chiếu).
-- **Các file phụ trách:**
-  - `src/main/java/model/Showtime.java`
-  - `src/main/java/dao/ShowtimeDAO.java`
-  - `src/main/java/ui/ShowtimePanel.java`
-- **Các bước thực hiện:**
-  1. Đọc cấu trúc bảng `showtimes` và quan hệ khóa ngoại với `movies`.
-  2. Tham khảo `MovieDAO` để lấy danh sách phim đưa vào `JComboBox` chọn phim.
-  3. Hoàn thiện `ShowtimeDAO.java` các thao tác CRUD và câu lệnh JOIN lấy tên phim.
-  4. Thiết kế giao diện `ShowtimePanel.java` gồm bảng suất chiếu, combobox phim, ô nhập phòng chiếu (`room_code`), ngày chiếu (`show_date`), giờ chiếu (`start_time`), giá vé (`price`).
-  5. Viết logic kiểm tra dữ liệu và gọi DAO.
-  6. Kiểm thử và push lên nhánh `feature/showtime`.
-- **Phối hợp:** Phối hợp với Lân (lấy danh sách phim) và Hùng (cung cấp danh sách suất chiếu cho màn hình đặt vé).
-
----
-
-### 3. Hùng – Đặt vé
-- **Nhiệm vụ:** Xây dựng giao diện chọn suất chiếu, sơ đồ ghế ngồi và thực hiện đặt vé.
-- **Các file phụ trách:**
-  - `src/main/java/model/Booking.java`
-  - `src/main/java/ui/BookingPanel.java`
-  - Phụ trách một phần `src/main/java/dao/BookingDAO.java` (phương thức `getBookedSeats` và `bookTicket`).
-- **Các bước thực hiện:**
-  1. Đọc bảng `bookings` trong CSDL.
-  2. Thiết kế giao diện `BookingPanel.java`:
-     - Chọn suất chiếu từ JComboBox (lấy từ `ShowtimeDAO`).
-     - Sơ đồ ghế ngồi (ví dụ: các nút bấm A1-A6, B1-B6...).
-  3. Viết phương thức `getBookedSeats(int showtimeId)` trong `BookingDAO` để lấy danh sách ghế đã được đặt (tự động đổi màu ghế đã đặt thành màu đỏ/disable trên giao diện).
-  4. Viết phương thức `bookTicket(Booking booking)` để lưu vé vào CSDL khi khách hàng chọn ghế, nhập tên và số điện thoại.
-  5. Kiểm thử đặt vé thành công và chặn đặt trùng ghế (bắt lỗi Unique Constraint từ CSDL).
-  6. Push lên nhánh `feature/booking`.
-- **⚠️ CỰC KỲ QUAN TRỌNG:** Hùng và Khải cùng làm chung file `BookingDAO.java`. Hùng chỉ được sửa/thêm phương thức đặt vé (`bookTicket`, `getBookedSeats`), tuyệt đối không xóa hoặc sửa đè phần code của Khải.
-
----
-
-### 4. Khải – Quản lý và Hủy vé
-- **Nhiệm vụ:** Hiển thị danh sách toàn bộ vé đã đặt, tìm kiếm vé theo tên/SĐT khách hàng và thực hiện hủy vé.
-- **Các file phụ trách:**
-  - `src/main/java/ui/BookingManagementPanel.java`
-  - Phụ trách phần còn lại của `src/main/java/dao/BookingDAO.java` (`getAllBookings`, `searchBookings`, `cancelBooking`).
-- **Các bước thực hiện:**
-  1. Thống nhất với Hùng về chữ ký (signature) các phương thức trong `BookingDAO.java`.
-  2. Viết các phương thức `getAllBookings()`, `searchBookings(String keyword)`, và `cancelBooking(int bookingId)` trong `BookingDAO.java`.
-  3. Thiết kế giao diện `BookingManagementPanel.java`:
-     - JTable hiển thị danh sách vé (Mã vé, Tên khách, SĐT, Tên phim, Suất chiếu, Ghế, Thời gian đặt).
-     - Ô nhập tìm kiếm và nút "Hủy vé".
-  4. Viết sự kiện nút Hủy vé (có hộp thoại `JOptionPane.showConfirmDialog` xác nhận trước khi xóa).
-  5. Kiểm thử tính năng tìm kiếm và hủy vé (ghế sau khi hủy phải được giải phóng).
-  6. Push lên nhánh `feature/booking-management`.
-
----
-
-### 5. Tú – Kết nối database, Khung chính & Thống kê
-- **Nhiệm vụ:** Đảm bảo kết nối database thông suốt, xây dựng khung giao diện chính (`MainFrame` với `JTabbedPane` chứa 5 tab của 5 thành viên) và module Thống kê doanh thu.
-- **Các file phụ trách:**
-  - `src/main/java/connection/DBConnection.java`
-  - `src/main/java/Main.java`
-  - `src/main/java/ui/MainFrame.java`
-  - `src/main/java/dao/StatisticsDAO.java`
-  - `src/main/java/ui/StatisticsPanel.java`
-- **Các bước thực hiện:**
-  1. Hoàn thiện và kiểm tra `DBConnection.java`, hướng dẫn cả nhóm test kết nối MySQL.
-  2. Hoàn thiện `Main.java` và `MainFrame.java` tích hợp 5 panel của 5 thành viên vào 5 tab giao diện.
-  3. Viết `StatisticsDAO.java` truy vấn tổng số phim, tổng suất chiếu, tổng vé đã bán và tổng doanh thu (`SUM(price)`).
-  4. Thiết kế `StatisticsPanel.java` hiển thị các số liệu thống kê trực quan.
-  5. Hỗ trợ các thành viên tích hợp và xử lý lỗi chung.
-  6. Push lên nhánh `feature/statistics`.
-- **Lưu ý:** Tú không được tự ý chỉnh sửa logic nghiệp vụ trong các panel của Lân, Quốc, Hùng, Khải mà chỉ làm nhiệm vụ tích hợp vào khung chính.
-
----
-
-## 📌 PHẦN VI – THỨ TỰ TRIỂN KHAI TOÀN NHÓM (TIMELINE)
-
-- **Giai đoạn 1 (Ngày 1): Khởi động & Môi trường**
-  - Tất cả cài đặt xong JDK 17, NetBeans, MySQL.
-  - Clone project, chạy script SQL tạo database, build thử `mvn clean compile` thành công.
-- **Giai đoạn 2 (Ngày 2 - 3): Phát triển độc lập trên nhánh cá nhân**
-  - Lân (`feature/movie`), Quốc (`feature/showtime`), Hùng (`feature/booking`), Khải (`feature/booking-management`), Tú (`feature/statistics`) đồng loạt code phần việc của mình.
-- **Giai đoạn 3 (Ngày 4): Tích hợp & Kiểm tra**
-  - Lần lượt tạo Pull Request gộp các nhánh `feature/*` vào `develop`.
-  - Tú kiểm tra tích hợp toàn bộ 5 tab trên `MainFrame`.
-- **Giai đoạn 4 (Ngày 5): Kiểm thử tổng thể & Bàn giao**
-  - Chạy thử toàn bộ luồng ứng dụng từ thêm phim ➔ tạo suất chiếu ➔ đặt vé ➔ quản lý/hủy vé ➔ xem thống kê.
-  - Sửa lỗi phát sinh (bug fix) trên nhánh `develop` trước khi merge vào `main`.
-
----
-
-## 📌 PHẦN VII – QUY TẮC CODE CHUNG (CODING STANDARDS)
-
-1. **Tuyệt đối không viết câu lệnh SQL trong UI:** Mọi truy vấn cơ sở dữ liệu phải nằm trong các lớp DAO (`MovieDAO`, `ShowtimeDAO`, `BookingDAO`, `StatisticsDAO`).
-2. **Luôn sử dụng `PreparedStatement`:** Để chống lỗi SQL Injection và xử lý tham số an toàn:
-   ```java
-   String sql = "SELECT * FROM movies WHERE title = ?";
-   try (Connection conn = DBConnection.getConnection();
-        PreparedStatement stmt = conn.prepareStatement(sql)) {
-       stmt.setString(1, keyword);
-       ResultSet rs = stmt.executeQuery();
-       // ...
-   } catch (SQLException e) {
-       e.printStackTrace();
-   }
+3. **Kết quả mong đợi:**
+   ```text
+   [INFO] ------------------------------------------------------------------------
+   [INFO] BUILD SUCCESS
+   [INFO] ------------------------------------------------------------------------
    ```
-3. **Luôn sử dụng `try-with-resources`:** Đảm bảo tự động đóng `Connection`, `PreparedStatement`, `ResultSet` để tránh rò rỉ tài nguyên kết nối cơ sở dữ liệu.
-4. **Không đặt mật khẩu cá nhân** hoặc thông tin nhạy cảm vào mã nguồn công khai.
-5. **Tuân thủ quy tắc đặt tên:**
-   - Package: Viết thường (`model`, `dao`, `ui`, `connection`).
-   - Class: Viết hoa chữ cái đầu mỗi từ (`MovieDAO`, `MainFrame`).
-   - Phương thức / Biến: Chuẩn camelCase (`getAllMovies`, `customerName`).
+   Thông báo này xác nhận toàn bộ 15 tệp nguồn Java trong project đã được biên dịch thành công mà không có lỗi cú pháp hay thiếu thư viện.
 
 ---
 
-## 📌 PHẦN VIII – CÁC LỖI THƯỜNG GẶP VÀ CÁCH XỬ LÝ
+## PHẦN J – Chạy ứng dụng Java Swing
 
-1. **`java is not recognized` hoặc lỗi phiên bản JDK:**
-   - *Nguyên nhân:* Chưa cấu hình đúng biến môi trường `JAVA_HOME` hoặc NetBeans đang dùng nhầm JDK cũ.
-   - *Cách giải quyết:* Kiểm tra lại biến môi trường hoặc cấu hình Java Platform trong NetBeans trỏ đúng JDK 17.
-2. **`Communications link failure` hoặc `Access denied for user root`:**
-   - *Nguyên nhân:* MySQL Server chưa bật, hoặc sai username/password trong `DBConnection.java`.
-   - *Cách giải quyết:* Bật XAMPP/MySQL service, kiểm tra lại mật khẩu `root` trong file kết nối.
-3. **`Unknown database 'cinema_schedule'`:**
-   - *Nguyên nhân:* Chưa chạy file script SQL tạo cơ sở dữ liệu.
-   - *Cách giải quyết:* Mở MySQL Workbench và chạy file `database/cinema_schedule.sql`.
-4. **`Duplicate entry ... for key 'uk_seat'` khi đặt vé:**
-   - *Nguyên nhân:* Ghế ngồi này đã có người khác đặt trong cùng suất chiếu (Do vi phạm ràng buộc `UNIQUE` trong database).
-   - *Cách giải quyết:* Hiển thị thông báo `JOptionPane` nhắc khách hàng chọn ghế khác. Đây là hành vi đúng của hệ thống.
-5. **Git Push bị từ chối (`rejected - non-fast-forward`):**
-   - *Nguyên nhân:* Trên GitHub có code mới hơn code trên máy bạn.
-   - *Cách giải quyết:* Chạy lệnh `git pull origin <ten-nhanh>` để đồng bộ code về máy trước khi push lên.
+1. Trong NetBeans, mở tệp `src/main/java/Main.java`.
+2. Nhấp chuột phải chọn **Run File** (hoặc nhấn `Shift + F6`), hoặc nhấn nút **Run Project (F6)** trên thanh công cụ.
+3. Cửa sổ giao diện chính **`MainFrame`** sẽ xuất hiện, bao gồm 5 tab chức năng được phân công cho 5 thành viên:
+   - Tab 1: 🎬 Quản lý Phim (Lân)
+   - Tab 2: 🕒 Quản lý Suất chiếu (Quốc)
+   - Tab 3: 🎟️ Đặt vé (Hùng)
+   - Tab 4: 📋 Quản lý & Hủy vé (Khải)
+   - Tab 5: 📊 Thống kê (Tú)
 
 ---
 
-## 📌 PHẦN IX – CHECKLIST TRƯỚC KHI NỘP ĐỒ ÁN
+## PHẦN K – Quy trình làm việc nhóm qua Git & GitHub
 
-- [ ] Tất cả các thành viên đã chạy thử thành công project trên NetBeans.
-- [ ] Lệnh `mvn clean compile` chạy hoàn tất không có lỗi cảnh báo nghiêm trọng.
-- [ ] Cơ sở dữ liệu MySQL đã có đầy đủ bảng và chạy được dữ liệu mẫu.
-- [ ] Không có file chứa mật khẩu cá nhân nào bị đưa lên GitHub.
-- [ ] Các Pull Request đã được review và gộp hoàn tất vào nhánh `develop` và `main`.
+Để đảm bảo không xảy ra xung đột (conflict) mã nguồn giữa 5 thành viên:
+
+1. **Nguyên tắc vàng:**
+   - **Không bao giờ** commit hoặc push trực tiếp lên nhánh `main`.
+   - Mỗi thành viên làm việc trên nhánh tính năng (`feature/*`) riêng biệt xuất phát từ nhánh `develop`.
+2. **Các bước làm việc hàng ngày:**
+   - Cập nhật code mới nhất từ nhánh chung:
+     ```powershell
+     git switch develop
+     git pull origin develop
+     ```
+   - Chuyển sang nhánh cá nhân của bạn (ví dụ của Lân):
+     ```powershell
+     git switch feature/movie
+     git merge develop
+     ```
+   - Sau khi code và test xong:
+     ```powershell
+     git status
+     git add .
+     git commit -m "feat(movie): hoàn thành giao diện quản lý phim"
+     git push origin feature/movie
+     ```
+   - Lên trang chủ GitHub tạo **Pull Request** từ nhánh cá nhân vào `develop` để nhóm review trước khi gộp code.
+
+---
+
+## PHẦN L – Checklist hoàn thành
+
+Đánh dấu `[x]` vào các ô bên dưới sau khi bạn đã hoàn thành từng bước:
+
+- [ ] Đã cài đặt JDK 21 và cấu hình biến môi trường `JAVA_HOME`.
+- [ ] Đã cài đặt Apache Maven và cấu hình `MAVEN_HOME`.
+- [ ] Đã cài đặt NetBeans và thiết lập Java Platform JDK 21.
+- [ ] Đã cài đặt MySQL Server 8 và MySQL Workbench thành công.
+- [ ] Đã chạy file `database/cinema_schedule.sql` tạo thành công DB `cinema_schedule`.
+- [ ] Đã tạo tệp `db-local.properties` từ tệp mẫu `db-local.properties.example` với mật khẩu đúng.
+- [ ] Đã chạy thử `DBConnection.java` và nhận thông báo kết nối thành công.
+- [ ] Đã chạy lệnh `mvn clean compile` đạt kết quả `BUILD SUCCESS`.
+- [ ] Đã chạy thử ứng dụng Java Swing `Main.java` hiển thị thành công 5 tab giao diện.
