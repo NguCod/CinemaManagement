@@ -22,7 +22,7 @@
 - [PHẦN H – Kiểm tra kết nối Java với MySQL](#phần-h--kiểm-tra-kết-nối-java-với-mysql)
 - [PHẦN I – Kiểm tra và Build project bằng Maven](#phần-i--kiểm-tra-và-build-project-bằng-maven)
 - [PHẦN J – Chạy ứng dụng Java Swing](#phần-j--chạy-ứng-dụng-java-swing)
-- [PHẦN K – Quy trình làm việc nhóm qua Git & GitHub](#phần-k--quy-trình-làm-việc-nhóm-qua-git--github)
+- [PHẦN K – Quy trình làm việc nhóm qua Git & GitHub & Phân công Branch](#phần-k--quy-trình-làm-việc-nhóm-qua-git--github--phân-công-branch)
 - [PHẦN L – Checklist hoàn thành](#phần-l--checklist-hoàn-thành)
 
 ---
@@ -169,22 +169,32 @@ NetBeans là IDE được khuyên dùng để phát triển giao diện Java Swi
 
 ## PHẦN G – Cấu hình tệp kết nối local (`db-local.properties`)
 
-Để bảo mật thông tin mật khẩu cá nhân và tránh việc vô tình commit mật khẩu lên GitHub, dự án sử dụng tệp cấu hình cục bộ:
+Lớp `connection.DBConnection.java` trong project hỗ trợ cơ chế cấu hình linh hoạt theo thứ tự ưu tiên:
+1. **Biến môi trường:** `CINEMA_DB_USER` và `CINEMA_DB_PASSWORD`.
+2. **Tệp cấu hình:** `db-local.properties` đặt tại thư mục gốc của project (được tạo bản sao từ tệp mẫu `db-local.properties.example`).
+3. **Giá trị mặc định:** `root` và mật khẩu rỗng `""`.
 
-1. Tại thư mục gốc của project (`F:\JavaCuoiKy`), tìm tệp mẫu có tên `db-local.properties.example`.
-2. Sao chép (Copy) tệp này và đổi tên bản sao thành **`db-local.properties`** (đặt ngay tại thư mục gốc).
-3. Mở tệp `db-local.properties` bằng bất kỳ trình soạn thảo nào (Notepad, VS Code, NetBeans) và điền thông tin tài khoản MySQL của bạn:
+### Hướng dẫn thành viên thực hiện cấu hình local:
+1. Mở thư mục gốc project (`F:\JavaCuoiKy`).
+2. Tìm tệp mẫu có tên **`db-local.properties.example`**.
+3. Sao chép (Copy) tệp này và đổi tên bản sao thành **`db-local.properties`**.
+4. Mở tệp `db-local.properties` bằng trình soạn thảo (Notepad, VS Code, NetBeans).
+5. Điền `db.user` và `db.password` MySQL của máy cá nhân theo đúng tên thuộc tính trong file mẫu:
    ```properties
    db.user=root
    db.password=Mật_khẩu_MySQL_của_bạn
    ```
-4. *Lưu ý:* Tệp `db-local.properties` đã được liệt kê trong `.gitignore`, do đó Git sẽ tự động bỏ qua và **không bao giờ** đưa tệp này lên GitHub.
+6. Lưu tệp lại.
+7. **Lưu ý quan trọng:** 
+   - Không được sửa trực tiếp mật khẩu bên trong mã nguồn `DBConnection.java`.
+   - Tuyệt đối không commit tệp `db-local.properties` lên GitHub (tệp này đã được `.gitignore` bảo vệ).
+   - API `DBConnection.getConnection()` được giữ nguyên hoàn toàn, các DAO không phải sửa đổi gì.
 
 ---
 
 ## PHẦN H – Kiểm tra kết nối Java với MySQL
 
-Lớp `connection.DBConnection.java` trong project được thiết kế để tự động đọc cấu hình từ tệp `db-local.properties` hoặc biến môi trường, đồng thời cung cấp phương thức kiểm tra kết nối nhanh.
+Lớp `connection.DBConnection.java` cung cấp phương thức `main()` để kiểm tra nhanh kết nối.
 
 1. Mở tệp `src/main/java/connection/DBConnection.java` trong NetBeans.
 2. Nhấp chuột phải vào vùng soạn thảo mã nguồn, chọn **Run File** (hoặc nhấn phím `Shift + F6`).
@@ -234,32 +244,36 @@ Lớp `connection.DBConnection.java` trong project được thiết kế để t
 
 ---
 
-## PHẦN K – Quy trình làm việc nhóm qua Git & GitHub
+## PHẦN K – Quy trình làm việc nhóm qua Git & GitHub & Phân công Branch
 
-Để đảm bảo không xảy ra xung đột (conflict) mã nguồn giữa 5 thành viên:
+Để đảm bảo không xảy ra xung đột (conflict) mã nguồn giữa 5 thành viên, nhóm tuân thủ nghiêm ngặt quy trình làm việc với Git và phân công branch cụ thể:
 
-1. **Nguyên tắc vàng:**
-   - **Không bao giờ** commit hoặc push trực tiếp lên nhánh `main`.
-   - Mỗi thành viên làm việc trên nhánh tính năng (`feature/*`) riêng biệt xuất phát từ nhánh `develop`.
-2. **Các bước làm việc hàng ngày:**
-   - Cập nhật code mới nhất từ nhánh chung:
-     ```powershell
-     git switch develop
-     git pull origin develop
-     ```
-   - Chuyển sang nhánh cá nhân của bạn (ví dụ của Lân):
-     ```powershell
-     git switch feature/movie
-     git merge develop
-     ```
-   - Sau khi code và test xong:
-     ```powershell
-     git status
-     git add .
-     git commit -m "feat(movie): hoàn thành giao diện quản lý phim"
-     git push origin feature/movie
-     ```
-   - Lên trang chủ GitHub tạo **Pull Request** từ nhánh cá nhân vào `develop` để nhóm review trước khi gộp code.
+### 1. Phân công Branch cho 5 thành viên:
+- **Lân:** Nhánh **`feature/movie`** (Quản lý Phim)
+- **Quốc:** Nhánh **`feature/showtime`** (Quản lý Suất chiếu)
+- **Hùng:** Nhánh **`feature/booking`** (Đặt vé & chọn ghế)
+- **Khải:** Nhánh **`feature/booking-management`** (Quản lý & Hủy vé)
+- **Tú:** Nhánh **`feature/statistics`** (Kết nối, MainFrame & Thống kê)
+
+### 2. Các bước thao tác Git hàng ngày:
+1. **Clone hoặc Pull code mới nhất từ nhánh `develop`:**
+   ```powershell
+   git switch develop
+   git pull origin develop
+   ```
+2. **Chuyển sang nhánh tính năng cá nhân của bạn (ví dụ Lân):**
+   ```powershell
+   git switch feature/movie
+   git merge develop
+   ```
+3. **Thực hiện code, kiểm tra `mvn clean compile`, sau đó commit và push:**
+   ```powershell
+   git status
+   git add .
+   git commit -m "feat(movie): hoàn thành giao diện quản lý phim"
+   git push origin feature/movie
+   ```
+4. **Tạo Pull Request:** Truy cập GitHub và tạo PR từ nhánh cá nhân của bạn vào nhánh `develop` để nhóm review trước khi gộp code.
 
 ---
 
@@ -272,7 +286,7 @@ Lớp `connection.DBConnection.java` trong project được thiết kế để t
 - [ ] Đã cài đặt NetBeans và thiết lập Java Platform JDK 21.
 - [ ] Đã cài đặt MySQL Server 8 và MySQL Workbench thành công.
 - [ ] Đã chạy file `database/cinema_schedule.sql` tạo thành công DB `cinema_schedule`.
-- [ ] Đã tạo tệp `db-local.properties` từ tệp mẫu `db-local.properties.example` với mật khẩu đúng.
+- [ ] Đã tạo tệp `db-local.properties` từ tệp mẫu `db-local.properties.example` và điền đúng mật khẩu local.
 - [ ] Đã chạy thử `DBConnection.java` và nhận thông báo kết nối thành công.
 - [ ] Đã chạy lệnh `mvn clean compile` đạt kết quả `BUILD SUCCESS`.
 - [ ] Đã chạy thử ứng dụng Java Swing `Main.java` hiển thị thành công 5 tab giao diện.
