@@ -1,57 +1,84 @@
 package connection;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Properties;
 
 /**
- * DBConnection - Lop ket noi Database MySQL cho toan bo project.
- * Phuc vu: Tu (ket noi database) va cac thanh vien viet DAO.
+ * DBConnection - Lop ket noi duy nhat cua toan bo project.
+ * Phuc vu: Tu (ket noi database).
  *
- * CAU HINH:
- * - Thay doi URL, USER, PASS phu hop voi may ca nhan cua ban.
- * - Khuyen khich dung bien moi truong hoac khong commit file chua mat khau len git.
+ * CAU HINH MAT KHAU MYSQL (KHUNG COI MAT KHAU THUC SUC LEN GIT):
+ * 1. Uy do cao nhat: bien moi truong CINEMA_DB_USER / CINEMA_DB_PASSWORD.
+ * 2. File "db-local.properties" tai thu muc goc project
+ *    (no ban tu "db-local.properties.example"). File nay DA BI GITIGNORE.
+ * 3. Neu khong co ca 2: mac dinh "root" / mat khau rong (may luyen tap local).
+ *
+ * Khong bao gi in mat khau ra log.
  */
 public class DBConnection {
-    // URL ket noi toi database "cinema_schedule" da tao trong MySQL
-    private static final String URL = "jdbc:mysql://localhost:3306/cinema_schedule?useSSL=false&serverTimezone=UTC&characterEncoding=UTF-8";
-    
-    // Mat khau va tai khoan mac dinh XAMPP/WAMP (thay doi neu can)
-    private static final String USER = "root";
-    private static final String PASS = "";
 
-    /**
-     * Lay doi tuong Connection thong qua DriverManager.getConnection().
-     * Tat ca DAO phai dung phuong thuc nay, kem try-with-resources.
-     */
-    public static Connection getConnection() throws SQLException {
-        // Tu dong nap driver neu can (JDBC 4.0+ tu nap, nhung goi cho chac)
+    private static final String URL =
+            "jdbc:mysql://localhost:3306/cinema_schedule?useSSL=false&serverTimezone=UTC&characterEncoding=UTF-8";
+
+    private static final Properties LOCAL_CONFIG = loadLocalConfig();
+
+    private static Properties loadLocalConfig() {
+        Properties p = new Properties();
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-        } catch (ClassNotFoundException e) {
-            System.err.println("Chua tim thay MySQL JDBC Driver! Kiem tra lai pom.xml.");
+            Path file = Paths.get("db-local.properties").toAbsolutePath();
+            if (Files.isReadable(file)) {
+                try (var in = Files.newInputStream(file)) {
+                    p.load(in);
+                }
+            }
+        } catch (IOException ignored) {
+            // File cau hinh local khong ton tai hoac doc duoc -> dung gia mac dinh
         }
-        return DriverManager.getConnection(URL, USER, PASS);
+        return p;
+    }
+
+    private static String user() {
+        String u = System.getenv("CINEMA_DB_USER");
+        if (u != null && !u.isBlank()) {
+            return u;
+        }
+        return LOCAL_CONFIG.getProperty("db.user", "root");
+    }
+
+    private static String password() {
+        String p = System.getenv("CINEMA_DB_PASSWORD");
+        if (p != null && !p.isEmpty()) {
+            return p;
+        }
+        return LOCAL_CONFIG.getProperty("db.password", "");
     }
 
     /**
-     * Ham main phu de kiem tra ket noi truc quan.
-     * Chay thu: mvn compile exec:java -Dexec.mainClass="connection.DBConnection"
+     * Lay Connection de DAO su dung (JDBC URL database cinema_schedule, ho tro UTF-8).
+     * DAO phai luon dung try-with-resources khi goi phuong thuc nay.
+     * API khong thay doi: cac DAO khong can sua bat ky dong nao.
+     */
+    public static Connection getConnection() throws SQLException {
+        return DriverManager.getConnection(URL, user(), password());
+    }
+
+    /**
+     * Kiem tra ket noi don gian: chay truc tiep phuong thuc main() nay.
+     * (Khong in mat khau ra terminal.)
      */
     public static void main(String[] args) {
-        System.out.println("Dang kiem tra ket noi toi MySQL...");
+        System.out.println("Dang kiem tra ket noi database 'cinema_schedule'...");
         try (Connection conn = getConnection()) {
-            if (conn != null && !conn.isClosed()) {
-                System.out.println("KET NOI THANH CONG toi database 'cinema_schedule'!");
-            } else {
-                System.out.println("Ket noi bi dong hoac loi khong ro.");
-            }
+            System.out.println("Ket noi THANH CONG! Database: " + conn.getCatalog());
         } catch (SQLException e) {
-            System.err.println("KET NOI THAT BAI! Hay chac chan:");
-            System.err.println("1. MySQL server dang chay.");
-            System.err.println("2. Da tao database 'cinema_schedule' bang file 'database/cinema_schedule.sql'.");
-            System.err.println("3. Tai khoan (root) va mat khau trong DBConnection.java chinh xac.");
-            System.err.println("Chi tiet loi: " + e.getMessage());
+            System.err.println("Ket noi THAT BAI: " + e.getMessage());
+            System.err.println("Goi y: 1) MySQL Server da chay? 2) Da chay database/cinema_schedule.sql? 3) Da cau hinh db-local.properties?");
         }
     }
 }
