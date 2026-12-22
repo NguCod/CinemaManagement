@@ -36,16 +36,16 @@ public class MoviePanel extends javax.swing.JPanel {
         };
         tblMovies.setModel(tableModel);
 
-        // Do rong cot bat dau - chinh so o day (vi tri: dong nay, khong phai trong Designer)
-        tblMovies.getColumnModel().getColumn(0).setPreferredWidth(45);   // ID
-        tblMovies.getColumnModel().getColumn(1).setPreferredWidth(200); // Ten phim
-        tblMovies.getColumnModel().getColumn(2).setPreferredWidth(120); // The loai
-        tblMovies.getColumnModel().getColumn(3).setPreferredWidth(90);  // Thoi luong
-        tblMovies.getColumnModel().getColumn(4).setPreferredWidth(70);  // Nam
-        // Cot 5 "Mo ta" chiem phan con lai (mac dinh AUTO_RESIZE_LAST_COLUMN).
-        // Neu muon cot Mo tat fixed + thanh cuon ngang:
-        // tblMovies.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
-        // tblMovies.getColumnModel().getColumn(5).setPreferredWidth(200);
+        // Do rong cot - chinh so duong sau day (vi tri: dong nay, khong phai Designer)
+        // Nguyen tac: cot phai rong tuong ung ten cot - "Mo ta" > "Nam", "Ten phim" > "Thoi luong"
+        tblMovies.getColumnModel().getColumn(0).setPreferredWidth(50);   // ID
+        tblMovies.getColumnModel().getColumn(1).setPreferredWidth(220); // Ten phim
+        tblMovies.getColumnModel().getColumn(2).setPreferredWidth(130); // The loai
+        tblMovies.getColumnModel().getColumn(3).setPreferredWidth(110); // Thoi luong
+        tblMovies.getColumnModel().getColumn(4).setPreferredWidth(80);  // Nam
+        tblMovies.getColumnModel().getColumn(5).setPreferredWidth(300); // Mo ta (rong nhat)
+        // Gioi han cot de do rong tren co hieu luc (khong bi cot cuoi lan toan bo):
+        tblMovies.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
 
         tblMovies.addMouseListener(new MouseAdapter() {
             @Override
