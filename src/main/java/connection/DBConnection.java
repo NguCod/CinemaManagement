@@ -23,8 +23,12 @@ import java.util.Properties;
  */
 public class DBConnection {
 
+    // allowPublicKeyRetrieval=true: MySQL 8 dung plugin xac thuc caching_sha2_password
+    // va ket noi khong SSL - driver phai duoc phep lay khoa cong RSA tu server
+    // de ma hoa mat khau (ngua loi "Public Key Retrieval is not allowed").
+    // An toan cho may phat trien local (localhost); khong dung cho server xa.
     private static final String URL =
-            "jdbc:mysql://localhost:3306/cinema_schedule?useSSL=false&serverTimezone=UTC&characterEncoding=UTF-8";
+            "jdbc:mysql://localhost:3306/cinema_schedule?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8";
 
     private static final Properties LOCAL_CONFIG = loadLocalConfig();
 

@@ -13,9 +13,10 @@ public class MainFrame extends JFrame {
 
     public MainFrame() {
         setTitle("Cinema Management System - Ứng dụng Quản lý Suất chiếu Phim và Đặt vé");
-        setSize(1000, 650);
+        setSize(1253, 804);
+        setLocationRelativeTo(null); // Can giua man hinh
+        setResizable(false);        // Khoa kich thuoc
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
 
         initComponents();
     }

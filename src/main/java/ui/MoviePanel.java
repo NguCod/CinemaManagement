@@ -4,9 +4,11 @@ import dao.MovieDAO;
 import model.Movie;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import java.awt.Graphics;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.List;
+import ui.theme.ThemeManager;
 
 /**
  * MoviePanel - Giao dien quan ly phim (CRUD + tim kiem).
@@ -38,14 +40,27 @@ public class MoviePanel extends javax.swing.JPanel {
 
         // Do rong cot - chinh so duong sau day (vi tri: dong nay, khong phai Designer)
         // Nguyen tac: cot phai rong tuong ung ten cot - "Mo ta" > "Nam", "Ten phim" > "Thoi luong"
+        // Yeu cau: Tang cot Ten phim them 30% (210 -> 273, lam tron 270), giam bot cot Mo ta (240 -> 180) de can doi
         tblMovies.getColumnModel().getColumn(0).setPreferredWidth(50);   // ID
-        tblMovies.getColumnModel().getColumn(1).setPreferredWidth(220); // Ten phim
-        tblMovies.getColumnModel().getColumn(2).setPreferredWidth(130); // The loai
+        tblMovies.getColumnModel().getColumn(1).setPreferredWidth(270); // Ten phim (tang them ~30%)
+        tblMovies.getColumnModel().getColumn(2).setPreferredWidth(190); // The loai
         tblMovies.getColumnModel().getColumn(3).setPreferredWidth(110); // Thoi luong
         tblMovies.getColumnModel().getColumn(4).setPreferredWidth(80);  // Nam
-        tblMovies.getColumnModel().getColumn(5).setPreferredWidth(300); // Mo ta (rong nhat)
+        tblMovies.getColumnModel().getColumn(5).setPreferredWidth(430); // Mo ta (nhan phan rong du de bang dien den bien phai)
         // Gioi han cot de do rong tren co hieu luc (khong bi cot cuoi lan toan bo):
         tblMovies.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
+        // .form co gap 0-114px cuoi nhom ngang (Generated Code, khong duoc dong) -> ben phai trong lo banner do.
+        // Ep spnTable dien dung chieu rong panel (chinh xac, khong tran mep): listener set min = width panel moi lan resize.
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                int w = getWidth();
+                if (w > 0 && spnTable.getMinimumSize().width != w) {
+                    spnTable.setMinimumSize(new java.awt.Dimension(w, 0));
+                    revalidate();
+                }
+            }
+        });
 
         tblMovies.addMouseListener(new MouseAdapter() {
             @Override
@@ -56,6 +71,31 @@ public class MoviePanel extends javax.swing.JPanel {
         });
 
         refreshTable();
+
+        // Dark Cinema: che mau that cua Matisse (5 nut xanh la + khung tieu de tim)
+        // Chan tron o vuong code nay - khong dong vuong Generated Code (Matisse)
+        ThemeManager.stylePrimaryButton(btnAdd);
+        ThemeManager.styleButton(btnUpdate);
+        ThemeManager.styleButton(btnDelete);
+        ThemeManager.styleButton(btnRefresh);
+        ThemeManager.styleButton(btnSearch);
+        panForm.setBorder(ThemeManager.titleBorder("THÔNG TIN PHIM"));
+        spnTable.setBorder(ThemeManager.titleBorder("DANH SÁCH PHIM"));
+
+        // Icon Unicode trong nhan nut (khong can file hinh - deu co trong font Segoe UI)
+        btnAdd.setText("＋ Thêm");
+        btnUpdate.setText("✎ Sửa");
+        btnDelete.setText("✕ Xoá");
+        btnRefresh.setText("↻ Làm mới");
+        btnSearch.setText("⌕ Tìm kiếm");
+    }
+
+    // Nen banner dien anh (Java2D, ve do sau cac khung - thu tuc ve trong ThemeManager.paintBanner).
+    // Khung panForm/spnTable se ve ben tren nen banner chi thay o khoang tro - du to de trang tri.
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        ThemeManager.paintBanner(g, getWidth(), getHeight());
     }
 
     /**
@@ -271,8 +311,7 @@ public class MoviePanel extends javax.swing.JPanel {
             .addGroup(layout.createSequentialGroup()
                 .addComponent(panForm, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(spnTable, javax.swing.GroupLayout.PREFERRED_SIZE, 199, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(62, Short.MAX_VALUE))
+                .addComponent(spnTable, javax.swing.GroupLayout.DEFAULT_SIZE, 261, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -383,7 +422,12 @@ public class MoviePanel extends javax.swing.JPanel {
         selectedMovieId = (int) tableModel.getValueAt(row, 0);
         txtMovieName.setText((String) tableModel.getValueAt(row, 1));
         txtGenre.setText((String) tableModel.getValueAt(row, 2));
-        txtDuration.setText(String.valueOf(tableModel.getValueAt(row, 3)));
+        
+        // Lay gia tri thoi luong (co the la "118 phut" hoac so nguyen cu) -> boc tach lay phan so
+        Object durObj = tableModel.getValueAt(row, 3);
+        String durStr = durObj != null ? durObj.toString().replaceAll("[^0-9]", "") : "";
+        txtDuration.setText(durStr);
+
         txtYear.setText(String.valueOf(tableModel.getValueAt(row, 4)));
         Object desc = tableModel.getValueAt(row, 5);
         txtDescArea.setText(desc == null ? "" : desc.toString());
@@ -396,7 +440,7 @@ public class MoviePanel extends javax.swing.JPanel {
         for (Movie m : movies) {
             tableModel.addRow(new Object[]{
                     m.getMovieId(), m.getTitle(), m.getGenre(),
-                    m.getDurationMin(), m.getReleaseYear(), m.getDescription()});
+                    m.getDurationMin() + " phút", m.getReleaseYear(), m.getDescription()});
         }
         selectedMovieId = -1;
     }
@@ -408,7 +452,7 @@ public class MoviePanel extends javax.swing.JPanel {
         for (Movie m : movies) {
             tableModel.addRow(new Object[]{
                     m.getMovieId(), m.getTitle(), m.getGenre(),
-                    m.getDurationMin(), m.getReleaseYear(), m.getDescription()});
+                    m.getDurationMin() + " phút", m.getReleaseYear(), m.getDescription()});
         }
         selectedMovieId = -1;
         if (movies.isEmpty()) {

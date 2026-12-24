@@ -24,7 +24,8 @@
 - [PHẦN J – Chạy ứng dụng Java Swing](#phần-j--chạy-ứng-dụng-java-swing)
 - [PHẦN K – Quy ước thiết kế giao diện bằng GUI Builder (Matisse)](#phần-k--quy-ước-thiết-kế-giao-diện-bằng-gui-builder-matisse)
 - [PHẦN L – Quy trình làm việc nhóm qua Git & GitHub & Phân công Branch](#phần-l--quy-trình-làm-việc-nhóm-qua-git--github--phân-công-branch)
-- [PHẦN M – Checklist hoàn thành](#phần-m--checklist-hoàn-thành)
+- [PHẦN N – Giao diện "Dark Cinema" & Sử dụng `ThemeManager`](#phần-n--giao-diện-dark-cinema--sử-dụng-thememanager)
+- [PHẦN O – Checklist hoàn thành](#phần-o--checklist-hoàn-thành)
 
 ---
 
@@ -351,7 +352,83 @@ Khi đặt tên: nhấn đúp vào component trên canvas (tab Design) ➔ đổ
 
 ---
 
-## PHẦN M – Checklist hoàn thành
+## PHẦN N – Giao diện "Dark Cinema" & Sử dụng `ThemeManager`
+
+Toàn bộ ứng dụng sử dụng chung phong cách giao diện **Dark Cinema** (nền tối, điểm nhấn đỏ điện ảnh, bảng màu đồng bộ qua FlatLaf 3.8). 
+
+### 1. `ThemeManager` hoạt động như thế nào?
+- **Nằm tại:** `src/main/java/ui/theme/ThemeManager.java`.
+- **Nguyên tắc tập trung:** Toàn bộ màu sắc (`BACKGROUND`, `PANEL_BG`, `ACCENT`...) được cấu hình tại một nơi duy nhất. Các component chuẩn của Swing (TextField, Button, Table, Tab, ScrollPane, OptionPane...) tự động nhận diện thông qua cơ chế `UIManager` của FlatLaf.
+- **Khởi tạo ở đâu?** Trong `Main.java`, phương thức `ThemeManager.apply()` **phải được gọi đầu tiên** trước khi khởi tạo bất kỳ cửa sổ hay component Swing nào.
+
+### 2. Hướng dẫn dành cho thành viên khi tạo panel mới (vd ShowtimePanel, BookingPanel...)
+Bạn **không cần** tự viết code cấu hình màu sắc cho từng nút hay ô nhập. FlatLaf và `ThemeManager` đã lo sẵn cho bạn. 
+
+#### a) Sử dụng Button chuẩn
+Khi kéo thả button trong Matisse hoặc tạo code thủ công, nút sẽ tự động có bo góc (`Button.arc = 14`), màu nền tối sang trọng và hiệu ứng hover. Nếu bạn muốn làm nổi bật nút chính (ví dụ nút *Thêm*, *Xác nhận*):
+```java
+// Đặt màu nhấn đỏ điện ảnh cho nút quan trọng
+ThemeManager.stylePrimaryButton(btnConfirm);
+
+// Các nút phụ (Sửa, Xóa, Làm mới) giữ màu trung tính
+ThemeManager.styleButton(btnEdit);
+```
+
+#### b) Tiêu đề khung (Border)
+Thay vì dùng viền mặc định của NetBeans (thường có màu tím hoặc xanh sáng không hợp tông), hãy dùng tiêu đề khung chuẩn Dark Cinema:
+```java
+panForm.setBorder(ThemeManager.titleBorder("THÔNG TIN SUẤT CHIẾU"));
+```
+
+#### c) Vẽ banner điện ảnh (Java2D đơn giản)
+Nếu panel của bạn cần một không gian trực quan hơn ở nền, bạn có thể gọi helper vẽ banner gradient kết hợp ánh đèn rạp trực tiếp trong phương thức `paintComponent` của JPanel (không cần tệp ảnh ngoài):
+```java
+@Override
+protected void paintComponent(Graphics g) {
+    super.paintComponent(g);
+    ThemeManager.paintBanner(g, getWidth(), getHeight());
+}
+```
+
+### 3. Ví dụ mẫu cho một Panel chuẩn Dark Cinema
+```java
+package ui;
+
+import ui.theme.ThemeManager;
+import java.awt.Graphics;
+
+public class ShowtimePanel extends javax.swing.JPanel {
+    public ShowtimePanel() {
+        initComponents(); // Do NetBeans Matisse sinh ra
+        
+        // Tùy chỉnh nhẹ ngoài vùng Generated Code
+        panShowtime.setBorder(ThemeManager.titleBorder("QUẢN LÝ SUẤT CHIẾU"));
+        ThemeManager.stylePrimaryButton(btnAddShowtime);
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        ThemeManager.paintBanner(g, getWidth(), getHeight());
+    }
+    
+    // ... các sự kiện và logic DAO khác ...
+}
+```
+
+> **Lưu ý quan trọng:** Tuyệt đối **không** sửa thủ công vùng *Generated Code* (`initComponents()`) do NetBeans Matisse sinh ra trong file `.java`. Mọi tùy chỉnh màu sắc, font chữ hãy thực hiện qua `ThemeManager` hoặc gọi trong phần constructor **sau** dòng `initComponents();`.
+
+### 4. Ba điểm khác cần biết (đã có sẵn trong repo, không phải làm lại)
+
+1. **FlatLaf 3.8** đã được khai báo trong `pom.xml`. Khi bạn chạy `mvn clean compile` lần đầu, Maven tự tải thư viện về — không cần cài đặt thủ công.
+2. **Lỗi "Public Key Retrieval is not allowed"** khi kết nối MySQL 8: đã được xử lý sẵn trong `DBConnection.java` (thêm `allowPublicKeyRetrieval=true` vào JDBC URL). Nếu vẫn gặp lỗi, kiểm tra lại `db-local.properties` (xem PHẦN G) và đảm bảo MySQL đang chạy — **không** tự xóa tham số này.
+3. **Kích thước cửa sổ chính**: `MainFrame.java` cố định **1253 × 804** và khóa không cho đổi kích thước (`setResizable(false)`), tự canh giữa màn hình. Khi phát triển panel mới, **không** đổi kích thước cửa sổ này — nó đã được chỉnh để khớp layout của bảng `MoviePanel`.
+
+> **Quy ước chung cho mọi panel mới:** Sau `initComponents()`, gọi `ThemeManager.stylePrimaryButton(...)` / `styleButton(...)` / `titleBorder(...)` cho các component của bạn, và ghi đè `paintComponent` để vẽ banner như ví dụ ở mục 3. Phần `.form` và vùng *Generated Code* giữ nguyên.
+
+---
+
+## PHẦN O – Checklist hoàn thành
 
 Đánh dấu `[x]` vào các ô bên dưới sau khi bạn đã hoàn thành từng bước:
 
