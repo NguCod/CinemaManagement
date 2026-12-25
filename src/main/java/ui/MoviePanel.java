@@ -4,9 +4,11 @@ import dao.MovieDAO;
 import model.Movie;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import java.awt.Graphics;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.List;
+import ui.theme.ThemeManager;
 
 /**
  * MoviePanel - Giao dien quan ly phim (CRUD + tim kiem).
@@ -38,24 +40,67 @@ public class MoviePanel extends javax.swing.JPanel {
 
         // Do rong cot - chinh so duong sau day (vi tri: dong nay, khong phai Designer)
         // Nguyen tac: cot phai rong tuong ung ten cot - "Mo ta" > "Nam", "Ten phim" > "Thoi luong"
+        // Yeu cau: Tang cot Ten phim them 30% (210 -> 273, lam tron 270), giam bot cot Mo ta (240 -> 180) de can doi
         tblMovies.getColumnModel().getColumn(0).setPreferredWidth(50);   // ID
-        tblMovies.getColumnModel().getColumn(1).setPreferredWidth(220); // Ten phim
-        tblMovies.getColumnModel().getColumn(2).setPreferredWidth(130); // The loai
+        tblMovies.getColumnModel().getColumn(1).setPreferredWidth(270); // Ten phim (tang them ~30%)
+        tblMovies.getColumnModel().getColumn(2).setPreferredWidth(190); // The loai
         tblMovies.getColumnModel().getColumn(3).setPreferredWidth(110); // Thoi luong
         tblMovies.getColumnModel().getColumn(4).setPreferredWidth(80);  // Nam
-        tblMovies.getColumnModel().getColumn(5).setPreferredWidth(300); // Mo ta (rong nhat)
+        tblMovies.getColumnModel().getColumn(5).setPreferredWidth(430); // Mo ta (nhan phan rong du de bang dien den bien phai)
         // Gioi han cot de do rong tren co hieu luc (khong bi cot cuoi lan toan bo):
         tblMovies.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
+        // .form co gap 0-114px cuoi nhom ngang (Generated Code, khong duoc dong) -> ben phai trong lo banner do.
+        // Ep spnTable dien dung chieu rong panel (chinh xac, khong tran mep): listener set min = width panel moi lan resize.
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                int w = getWidth();
+                if (w > 0 && spnTable.getMinimumSize().width != w) {
+                    spnTable.setMinimumSize(new java.awt.Dimension(w, 0));
+                    revalidate();
+                }
+            }
+        });
 
         tblMovies.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
                 int row = tblMovies.getSelectedRow();
-                if (row >= 0) loadRowToForm(row);
+                if (row >= 0) {
+                    loadRowToForm(row);
+                    setEditButtons(true);   // Dang chon dong -> tran thai "cap nhat": cho phep Sua/Xoa
+                } else {
+                    resetFormAndSelection(); // Click vung trong -> ve tran thai "them moi"
+                }
             }
         });
 
         refreshTable();
+
+        // Dark Cinema: che mau that cua Matisse (5 nut xanh la + khung tieu de tim)
+        // Chan tron o vuong code nay - khong dong vuong Generated Code (Matisse)
+        ThemeManager.stylePrimaryButton(btnAdd);
+        ThemeManager.styleButton(btnUpdate);
+        ThemeManager.styleButton(btnDelete);
+        ThemeManager.styleButton(btnRefresh);
+        ThemeManager.styleButton(btnSearch);
+        panForm.setBorder(ThemeManager.titleBorder("THÔNG TIN PHIM"));
+        spnTable.setBorder(ThemeManager.titleBorder("DANH SÁCH PHIM"));
+
+        // Icon Unicode trong nhan nut (khong can file hinh - deu co trong font Segoe UI)
+        btnAdd.setText("＋ Thêm");
+        btnUpdate.setText("✎ Sửa");
+        btnDelete.setText("✕ Xoá");
+        btnRefresh.setText("↻ Làm mới");
+        btnSearch.setText("⌕ Tìm kiếm");
+    }
+
+    // Nen banner dien anh (Java2D, ve do sau cac khung - thu tuc ve trong ThemeManager.paintBanner).
+    // Khung panForm/spnTable se ve ben tren nen banner chi thay o khoang tro - du to de trang tri.
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        ThemeManager.paintBanner(g, getWidth(), getHeight());
     }
 
     /**
@@ -271,8 +316,8 @@ public class MoviePanel extends javax.swing.JPanel {
             .addGroup(layout.createSequentialGroup()
                 .addComponent(panForm, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(spnTable, javax.swing.GroupLayout.PREFERRED_SIZE, 199, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(62, Short.MAX_VALUE))
+                .addComponent(spnTable, javax.swing.GroupLayout.DEFAULT_SIZE, 469, Short.MAX_VALUE)
+                .addContainerGap())
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -310,24 +355,51 @@ public class MoviePanel extends javax.swing.JPanel {
 
     // ==================== LOGIC VIET TAY (ngoai vung Generated Code) ====================
 
-    /** Doc du lieu tu form + validate; tra ve null neu loi (da hien thoai bao). */
+    /** Doc du lieu tu form + kiem tra hop le; tra ve null neu loi (da hien thong bao rieng le moi truong). */
     private Movie readForm() {
+        // Cac truong bat buoc (trim loi khoang trong dau/cuoi truong)
         String title = txtMovieName.getText().trim();
+        String genre = txtGenre.getText().trim();
         if (title.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Tên phim không được để trống!");
             return null;
         }
-        int duration;
-        int year;
-        try {
-            duration = Integer.parseInt(txtDuration.getText().trim());
-            year = Integer.parseInt(txtYear.getText().trim());
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Thời lượng và năm phải là số nguyên!");
+        if (genre.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Thể loại không được để trống!");
             return null;
         }
-        return new Movie(0, title, txtGenre.getText().trim(), duration,
-                year, txtDescArea.getText().trim());
+
+        // Thoi luong: so nguyen, hop ly trong khoang 1..600 phut (1 phut < d <= 10 gio)
+        int duration;
+        try {
+            duration = Integer.parseInt(txtDuration.getText().trim());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Thời lượng phải là số nguyên (ví dụ: 118)!");
+            return null;
+        }
+        if (duration <= 0 || duration > 600) {
+            JOptionPane.showMessageDialog(this, "Thời lượng phải từ 1 đến 600 phút!");
+            return null;
+        }
+
+        // Nam phat hanh: so nguyen, hop ly trong khoang 1895 (bom phim dau tien) .. nam hien tai + 1
+        int year;
+        try {
+            year = Integer.parseInt(txtYear.getText().trim());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Năm phát hành phải là số nguyên (ví dụ: 2023)!");
+            return null;
+        }
+        int minYear = 1895;
+        int maxYear = java.time.Year.now().getValue() + 1;
+        if (year < minYear || year > maxYear) {
+            JOptionPane.showMessageDialog(this,
+                    "Năm phát hành phải từ " + minYear + " đến " + maxYear + "!");
+            return null;
+        }
+
+        // Mo ta: khong bat buoc (cot description trong DB cho phep NULL)
+        return new Movie(0, title, genre, duration, year, txtDescArea.getText().trim());
     }
 
     private void doInsert() {
@@ -338,7 +410,7 @@ public class MoviePanel extends javax.swing.JPanel {
             clearForm();
             refreshTable();
         } else {
-            JOptionPane.showMessageDialog(this, "Thêm phim thất bại - kiem tra ket noi database!");
+            JOptionPane.showMessageDialog(this, "Thêm phim thất bại - vui lòng kiểm tra kết nối hoặc dữ liệu!");
         }
     }
 
@@ -355,7 +427,7 @@ public class MoviePanel extends javax.swing.JPanel {
             clearForm();
             refreshTable();
         } else {
-            JOptionPane.showMessageDialog(this, "Cập nhật phim thất bại - kiem tra ket noi database!");
+            JOptionPane.showMessageDialog(this, "Cập nhật phim thất bại - vui lòng kiểm tra kết nối hoặc dữ liệu!");
         }
     }
 
@@ -373,7 +445,7 @@ public class MoviePanel extends javax.swing.JPanel {
                 clearForm();
                 refreshTable();
             } else {
-                JOptionPane.showMessageDialog(this, "Xóa phim thất bại - kiem tra ket noi database!");
+                JOptionPane.showMessageDialog(this, "Xóa phim thất bại - vui lòng kiểm tra kết nối hoặc dữ liệu!");
             }
         }
     }
@@ -383,7 +455,12 @@ public class MoviePanel extends javax.swing.JPanel {
         selectedMovieId = (int) tableModel.getValueAt(row, 0);
         txtMovieName.setText((String) tableModel.getValueAt(row, 1));
         txtGenre.setText((String) tableModel.getValueAt(row, 2));
-        txtDuration.setText(String.valueOf(tableModel.getValueAt(row, 3)));
+        
+        // Lay gia tri thoi luong (co the la "118 phut" hoac so nguyen cu) -> boc tach lay phan so
+        Object durObj = tableModel.getValueAt(row, 3);
+        String durStr = durObj != null ? durObj.toString().replaceAll("[^0-9]", "") : "";
+        txtDuration.setText(durStr);
+
         txtYear.setText(String.valueOf(tableModel.getValueAt(row, 4)));
         Object desc = tableModel.getValueAt(row, 5);
         txtDescArea.setText(desc == null ? "" : desc.toString());
@@ -396,9 +473,9 @@ public class MoviePanel extends javax.swing.JPanel {
         for (Movie m : movies) {
             tableModel.addRow(new Object[]{
                     m.getMovieId(), m.getTitle(), m.getGenre(),
-                    m.getDurationMin(), m.getReleaseYear(), m.getDescription()});
+                    m.getDurationMin() + " phút", m.getReleaseYear(), m.getDescription()});
         }
-        selectedMovieId = -1;
+        resetFormAndSelection(); // Lam moi = ve tran thai "them moi"
     }
 
     /** Tim kiem: thay bang bang danh sach phim khop keyword. */
@@ -408,9 +485,9 @@ public class MoviePanel extends javax.swing.JPanel {
         for (Movie m : movies) {
             tableModel.addRow(new Object[]{
                     m.getMovieId(), m.getTitle(), m.getGenre(),
-                    m.getDurationMin(), m.getReleaseYear(), m.getDescription()});
+                    m.getDurationMin() + " phút", m.getReleaseYear(), m.getDescription()});
         }
-        selectedMovieId = -1;
+        resetFormAndSelection(); // Tim kiem: bo chon dong cu, ve tran thai "them moi"
         if (movies.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Không tìm thấy phim nào khớp \""
                     + txtKeyword.getText().trim() + "\"!");
@@ -425,6 +502,19 @@ public class MoviePanel extends javax.swing.JPanel {
         txtYear.setText("");
         txtDescArea.setText("");
         selectedMovieId = -1;
+    }
+
+    /** Ve tran thai "them moi": trong form + bo chon dong + khoa nut Sua/Xoa. */
+    private void resetFormAndSelection() {
+        clearForm();
+        tblMovies.clearSelection();
+        setEditButtons(false);
+    }
+
+    /** Khoi/khoa nut Sua + Xoa: chi mo khi da chon 1 dong (trai thai "cap nhat"). */
+    private void setEditButtons(boolean enabled) {
+        btnUpdate.setEnabled(enabled);
+        btnDelete.setEnabled(enabled);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

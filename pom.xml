@@ -26,6 +26,12 @@
             <artifactId>mysql-connector-j</artifactId>
             <version>8.0.33</version>
         </dependency>
+        <!-- FlatLaf: Look and Feel hien dai (phan FlatDarkLaf dung cho theme Dark Cinema) -->
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf</artifactId>
+            <version>3.8</version>
+        </dependency>
         <!-- JUnit 4 cho kiem thu -->
         <dependency>
             <groupId>junit</groupId>

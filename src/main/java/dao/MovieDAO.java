@@ -89,7 +89,8 @@ public class MovieDAO {
             
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
+            e.printStackTrace(); // stack trace de debug
+            System.err.println("[MovieDAO] " + SqlErrors.friendly(e));
             return false;
         }
     }
@@ -110,6 +111,7 @@ public class MovieDAO {
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
+            System.err.println("[MovieDAO] " + SqlErrors.friendly(e));
             return false;
         }
     }
@@ -124,6 +126,7 @@ public class MovieDAO {
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
+            System.err.println("[MovieDAO] " + SqlErrors.friendly(e));
             return false;
         }
     }
