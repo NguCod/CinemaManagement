@@ -1,0 +1,12 @@
+# =====================================================================
+# VAN BAN MAU - CAU HINH KET NOI MYSQL THEO MAY CA NHAN
+#
+# 1. Copy file nay thanh "db-local.properties" (cung thu muc goc project).
+# 2. Dien ten dung (db.user) va mat khau (db.password) MySQL cua BAN.
+# 3. File "db-local.properties" da duoc .gitignore bo qua - mat khau
+#    khong bao gi vao Git.
+#
+# Uu do: bien moi truong CINEMA_DB_USER / CINEMA_DB_PASSWORD (neu da dat).
+# =====================================================================
+db.user=root
+db.password=
