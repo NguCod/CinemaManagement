@@ -1,0 +1,353 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+package ui;
+
+import dao.LoginDAO;
+import dao.SqlErrors;
+import model.User;
+import ui.theme.ThemeManager;
+
+import java.awt.Graphics2D;
+import java.awt.Image;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.sql.SQLException;
+import javax.imageio.ImageIO;
+import javax.swing.JOptionPane;
+import javax.swing.border.LineBorder;
+
+/**
+ *
+ * @author congl
+ */
+public class LoginForm extends javax.swing.JFrame {
+     
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(LoginForm.class.getName());
+    private final LoginDAO loginDAO = new LoginDAO();
+
+    /**
+     * Creates new form LoginForm
+     */
+    public LoginForm() {
+        initComponents();
+
+        // ===== LOGIC VIET TAY (khong dong vung Generated Code ben duoi) =====
+
+        // 1) Poster: doc anh tu src/main/resources/posters (Maven tu copy vao classpath)
+        setPosterIcon(lblPoster1, "poster1.jpg");
+        setPosterIcon(lblPoster2, "poster2.jpg");
+        setPosterIcon(lblPoster3, "poster3.jpg");
+        setPosterIcon(lblPoster4, "poster4.jpg");
+        setPosterIcon(lblPoster5, "poster5.jpg");
+        setPosterIcon(lblPoster6, "poster6.jpg");
+
+        // 2) Mau Dark Cinema: choi mau truc tiep o day de dong bo ThemeManager (khong chua trong .form)
+        lblAppTitle.setForeground(ThemeManager.TEXT_MAIN);
+        lblUsername.setForeground(ThemeManager.TEXT_MAIN);
+        lblPassword.setForeground(ThemeManager.TEXT_MAIN);
+        lblStatus.setForeground(ThemeManager.ACCENT);
+        lblStatus.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        ThemeManager.stylePrimaryButton(btnLogin);
+    }
+
+    /** Hien anh poster vao label: bitmap 2x (240x360) ve co ve 120x180 -> net o DPI 125%/150%/200%. */
+    private void setPosterIcon(javax.swing.JLabel lbl, String fileName) {
+        try {
+            BufferedImage src = toBufferedImage(ImageIO.read(getClass().getResourceAsStream("/posters/" + fileName)));
+            if (src != null) {
+                BufferedImage big = fitTo(src, 240, 360); // 2x khung 120x180
+                lbl.setIcon(new PosterIcon(big, 120, 180));
+            }
+            lbl.setBorder(new LineBorder(ThemeManager.ACCENT, 2, true)); // vien do bo goc
+        } catch (IOException e) {
+            // Thieu anh: khong crash, label bi trong (them anh vao thu muc posters la du)
+        }
+    }
+
+    /** Doc Image -> BufferedImage (ImageIO tra ve BufferedImage, boc cho an toan). */
+    private BufferedImage toBufferedImage(Image img) {
+        if (img == null) return null;
+        if (img instanceof BufferedImage) return (BufferedImage) img;
+        BufferedImage bi = new BufferedImage(img.getWidth(null), img.getHeight(null), BufferedImage.TYPE_INT_RGB);
+        bi.getGraphics().drawImage(img, 0, 0, null);
+        return bi;
+    }
+
+    /** Dat anh vao khung 240x360 giu ti le (can giua, nen mau nen Dark Cinema) + BICUBIC. */
+    private BufferedImage fitTo(BufferedImage src, int w, int h) {
+        BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = out.createGraphics();
+        g.setColor(ThemeManager.BACKGROUND);
+        g.fillRect(0, 0, w, h);
+        double ratio = Math.min((double) w / src.getWidth(), (double) h / src.getHeight());
+        int dw = (int) Math.round(src.getWidth() * ratio), dh = (int) Math.round(src.getHeight() * ratio);
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+        g.drawImage(src, (w - dw) / 2, (h - dh) / 2, dw, dh, null);
+        g.dispose();
+        return out;
+    }
+
+    /** Icon ve anh co ve kich thuat hoc (w x h) - anh luu lon hon 2x de khong mo khi hien thi. */
+    private static class PosterIcon implements javax.swing.Icon {
+        private final BufferedImage img;
+        private final int w, h;
+        PosterIcon(BufferedImage img, int w, int h) { this.img = img; this.w = w; this.h = h; }
+        @Override public void paintIcon(java.awt.Component c, java.awt.Graphics g, int x, int y) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g2.drawImage(img, x, y, w, h, null);
+            g2.dispose();
+        }
+        @Override public int getIconWidth() { return w; }
+        @Override public int getIconHeight() { return h; }
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        panLeft = new javax.swing.JPanel();
+        lblTitle = new javax.swing.JLabel();
+        lblPoster1 = new javax.swing.JLabel();
+        lblPoster2 = new javax.swing.JLabel();
+        lblPoster3 = new javax.swing.JLabel();
+        lblTagline = new javax.swing.JLabel();
+        lblPoster4 = new javax.swing.JLabel();
+        lblPoster5 = new javax.swing.JLabel();
+        lblPoster6 = new javax.swing.JLabel();
+        panRight = new javax.swing.JPanel();
+        lblAppTitle = new javax.swing.JLabel();
+        lblLoginSub = new javax.swing.JLabel();
+        lblUsername = new javax.swing.JLabel();
+        txtUsername = new javax.swing.JTextField();
+        lblPassword = new javax.swing.JLabel();
+        txtPassword = new javax.swing.JPasswordField();
+        btnLogin = new javax.swing.JButton();
+        lblStatus = new javax.swing.JLabel();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("Đăng nhập - Cinema Management");
+        setResizable(false);
+
+        panLeft.setName("panLeft"); // NOI18N
+        panLeft.setPreferredSize(new java.awt.Dimension(460, 560));
+        panLeft.setLayout(null);
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 28)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(229, 57, 69));
+        lblTitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblTitle.setText("GALAXY FILM");
+        lblTitle.setName("lblTitle"); // NOI18N
+        panLeft.add(lblTitle);
+        lblTitle.setBounds(0, 40, 460, 40);
+
+        lblPoster1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblPoster1.setName("lblPoster1"); // NOI18N
+        panLeft.add(lblPoster1);
+        lblPoster1.setBounds(35, 120, 120, 180);
+
+        lblPoster2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblPoster2.setName("lblPoster2"); // NOI18N
+        panLeft.add(lblPoster2);
+        lblPoster2.setBounds(170, 120, 120, 180);
+
+        lblPoster3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblPoster3.setName("lblPoster3"); // NOI18N
+        panLeft.add(lblPoster3);
+        lblPoster3.setBounds(305, 120, 120, 180);
+
+        lblTagline.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblTagline.setForeground(new java.awt.Color(165, 170, 180));
+        lblTagline.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblTagline.setText("Một trải nghiệm điện ảnh hoàn hảo");
+        lblTagline.setName("lblTagline"); // NOI18N
+        panLeft.add(lblTagline);
+        lblTagline.setBounds(0, 515, 460, 30);
+
+        lblPoster4.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblPoster4.setName("lblPoster4"); // NOI18N
+        panLeft.add(lblPoster4);
+        lblPoster4.setBounds(35, 330, 120, 180);
+
+        lblPoster5.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblPoster5.setName("lblPoster5"); // NOI18N
+        panLeft.add(lblPoster5);
+        lblPoster5.setBounds(170, 330, 120, 180);
+
+        lblPoster6.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblPoster6.setName("lblPoster6"); // NOI18N
+        panLeft.add(lblPoster6);
+        lblPoster6.setBounds(305, 330, 120, 180);
+
+        getContentPane().add(panLeft, java.awt.BorderLayout.WEST);
+
+        panRight.setName("panRight"); // NOI18N
+        panRight.setPreferredSize(new java.awt.Dimension(500, 560));
+        panRight.setLayout(null);
+
+        lblAppTitle.setFont(new java.awt.Font("Segoe UI", 1, 28)); // NOI18N
+        lblAppTitle.setForeground(new java.awt.Color(153, 0, 153));
+        lblAppTitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblAppTitle.setText("Cinema Management");
+        lblAppTitle.setName("lblAppTitle"); // NOI18N
+        panRight.add(lblAppTitle);
+        lblAppTitle.setBounds(50, 60, 400, 40);
+
+        lblLoginSub.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblLoginSub.setForeground(new java.awt.Color(165, 170, 180));
+        lblLoginSub.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblLoginSub.setText("Đăng nhập để quản lý rạp chiếu phim");
+        lblLoginSub.setName("lblLoginSub"); // NOI18N
+        panRight.add(lblLoginSub);
+        lblLoginSub.setBounds(50, 105, 400, 25);
+
+        lblUsername.setForeground(new java.awt.Color(255, 102, 0));
+        lblUsername.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        lblUsername.setText("Tên đăng nhập:");
+        lblUsername.setName("lblUsername"); // NOI18N
+        panRight.add(lblUsername);
+        lblUsername.setBounds(70, 180, 360, 25);
+
+        txtUsername.setName("txtUsername"); // NOI18N
+        txtUsername.addActionListener(this::txtUsernameActionPerformed);
+        panRight.add(txtUsername);
+        txtUsername.setBounds(70, 208, 360, 34);
+
+        lblPassword.setForeground(new java.awt.Color(204, 102, 0));
+        lblPassword.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        lblPassword.setText("Mật khẩu:");
+        lblPassword.setName("lblPassword"); // NOI18N
+        panRight.add(lblPassword);
+        lblPassword.setBounds(70, 258, 360, 25);
+
+        txtPassword.setName("txtPassword"); // NOI18N
+        txtPassword.addActionListener(this::txtPasswordActionPerformed);
+        panRight.add(txtPassword);
+        txtPassword.setBounds(70, 286, 360, 34);
+
+        btnLogin.setFont(new java.awt.Font("Segoe UI", 1, 16)); // NOI18N
+        btnLogin.setForeground(new java.awt.Color(204, 0, 204));
+        btnLogin.setText("ĐĂNG NHẬP");
+        btnLogin.setName("btnLogin"); // NOI18N
+        btnLogin.addActionListener(this::btnLoginActionPerformed);
+        panRight.add(btnLogin);
+        btnLogin.setBounds(70, 360, 360, 45);
+
+        lblStatus.setName("lblStatus"); // NOI18N
+        panRight.add(lblStatus);
+        lblStatus.setBounds(70, 425, 360, 25);
+
+        getContentPane().add(panRight, java.awt.BorderLayout.CENTER);
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
+        lblStatus.setText(""); // xoa thong bao cu (neu co)
+
+        String username = txtUsername.getText().trim();
+        String password = new String(txtPassword.getPassword());
+
+        // 1) Kiem tra bo trong (khong vao database)
+        if (username.isEmpty()) {
+            lblStatus.setText("Vui lòng nhập tên đăng nhập!");
+            txtUsername.requestFocus();
+            return;
+        }
+        if (password.isEmpty()) {
+            lblStatus.setText("Vui lòng nhập mật khẩu!");
+            txtPassword.requestFocus();
+            return;
+        }
+
+        // 2) Kiem tra tai khoan (LoginDAO dung PreparedStatement + SHA-256)
+        try {
+            User user = loginDAO.login(username, password);
+            if (user == null) {
+                // Sai thong tin: xoa mat khau, thong bao de hieu, khong cho vao
+                txtPassword.setText("");
+                JOptionPane.showMessageDialog(this,
+                        "Sai tên đăng nhập hoặc mật khẩu!\nVui lòng thử lại.",
+                        "Đăng nhập thất bại", JOptionPane.WARNING_MESSAGE);
+                txtUsername.selectAll();
+                txtUsername.requestFocus();
+                return;
+            }
+
+            // 3) Thanh cong: mo man hinh chinh, dong man hinh dang nhap
+            new MainFrame().setVisible(true);
+            dispose();
+        } catch (SQLException e) {
+            // 4) Loi database: thong bao ro rang (nang nang bang SqlErrors), khong cho vao ung dung
+            e.printStackTrace(); // giu thong tin ky thuat de debug
+            JOptionPane.showMessageDialog(this,
+                    "Không thể kết nối cơ sở dữ liệu, không thể đăng nhập!\n"
+                            + "Kiểm tra MySQL server đã chạy chưa.\n"
+                            + SqlErrors.friendly(e),
+                    "Lỗi đăng nhập", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnLoginActionPerformed
+
+    private void txtPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPasswordActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtPasswordActionPerformed
+
+    private void txtUsernameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtUsernameActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtUsernameActionPerformed
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(() -> new LoginForm().setVisible(true));
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnLogin;
+    private javax.swing.JLabel lblAppTitle;
+    private javax.swing.JLabel lblLoginSub;
+    private javax.swing.JLabel lblPassword;
+    private javax.swing.JLabel lblPoster1;
+    private javax.swing.JLabel lblPoster2;
+    private javax.swing.JLabel lblPoster3;
+    private javax.swing.JLabel lblPoster4;
+    private javax.swing.JLabel lblPoster5;
+    private javax.swing.JLabel lblPoster6;
+    private javax.swing.JLabel lblStatus;
+    private javax.swing.JLabel lblTagline;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JLabel lblUsername;
+    private javax.swing.JPanel panLeft;
+    private javax.swing.JPanel panRight;
+    private javax.swing.JPasswordField txtPassword;
+    private javax.swing.JTextField txtUsername;
+    // End of variables declaration//GEN-END:variables
+}
