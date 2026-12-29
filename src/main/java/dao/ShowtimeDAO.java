@@ -104,4 +104,70 @@ public class ShowtimeDAO {
             return false;
         }
     }
+        /** Tim kiem suat chieu theo ten phim hoac ma phong. */
+    public List<Showtime> searchShowtimes(String keyword) {
+        List<Showtime> list = new ArrayList<>();
+        String sql = "SELECT s.showtime_id, s.room_code, s.show_date, s.start_time, s.price, "
+                + "m.movie_id, m.title, m.genre, m.duration_min, m.release_year, m.description "
+                + "FROM showtimes s JOIN movies m ON s.movie_id = m.movie_id "
+                + "WHERE m.title LIKE ? OR s.room_code LIKE ? "
+                + "ORDER BY s.show_date DESC, s.start_time ASC";
+        String pattern = "%" + keyword.trim() + "%";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, pattern);
+            stmt.setString(2, pattern);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    Movie m = new Movie(
+                            rs.getInt("movie_id"),
+                            rs.getString("title"),
+                            rs.getString("genre"),
+                            rs.getInt("duration_min"),
+                            rs.getInt("release_year"),
+                            rs.getString("description")
+                    );
+                    Showtime st = new Showtime(
+                            rs.getInt("showtime_id"),
+                            m,
+                            rs.getString("room_code"),
+                            rs.getDate("show_date"),
+                            rs.getTime("start_time"),
+                            rs.getBigDecimal("price")
+                    );
+                    list.add(st);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    /** Kiem tra trung lich phong chieu (bo qua excludeShowtimeId khi cap nhat). */
+    public boolean hasRoomConflict(int excludeShowtimeId, String roomCode,
+                                   java.sql.Date showDate, java.sql.Time startTime) {
+        String sql = "SELECT COUNT(*) FROM showtimes "
+                + "WHERE room_code = ? AND show_date = ? AND start_time = ? AND showtime_id <> ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, roomCode);
+            stmt.setDate(2, showDate);
+            stmt.setTime(3, startTime);
+            stmt.setInt(4, excludeShowtimeId);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
 }
