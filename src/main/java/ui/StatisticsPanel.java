@@ -1,3 +1,4 @@
+
 package ui;
 
 import dao.StatisticsDAO;
@@ -12,12 +13,15 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * StatisticsPanel - Giao dien thong ke doanh thu va so lieu.
+ * Dashboard thong ke rap chieu phim.
  * Phu trach: Tu.
  */
 public class StatisticsPanel extends JPanel {
@@ -30,13 +34,14 @@ public class StatisticsPanel extends JPanel {
     private final JLabel lblRevenue = new JLabel("0 VND", JLabel.CENTER);
 
     private final JPanel containerPanel = new JPanel(new CardLayout());
+    private final JPanel dashboardContent = new JPanel();
     private Consumer<Integer> tabSwitchCallback;
 
-    /** Dinh dang so luong / tien voi dau phan tach hanh nghin (vi_VN). */
-    private static final NumberFormat NF = NumberFormat.getNumberInstance(new Locale("vi", "VN"));
+    private static final NumberFormat NF =
+            NumberFormat.getNumberInstance(new Locale("vi", "VN"));
 
     public StatisticsPanel() {
-        setLayout(new BorderLayout(12, 12));
+        setLayout(new BorderLayout());
         setBorder(new EmptyBorder(16, 16, 16, 16));
         setBackground(ThemeManager.PANEL_BG);
 
@@ -51,245 +56,397 @@ public class StatisticsPanel extends JPanel {
         this.tabSwitchCallback = cb;
     }
 
+    // ================= DASHBOARD TONG QUAN =================
+
     private JPanel createMainStatsPanel() {
-        JPanel panel = new JPanel(new BorderLayout(12, 12));
+        JPanel panel = new JPanel(new BorderLayout(12, 14));
         panel.setOpaque(false);
 
-        JLabel title = new JLabel("THỐNG KÊ DOANH THU & SỐ LIỆU", JLabel.CENTER);
-        title.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        JPanel header = new JPanel(new BorderLayout());
+        header.setOpaque(false);
+
+        JLabel title = new JLabel("DASHBOARD THONG KE RAP CHIEU PHIM");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 23));
         title.setForeground(ThemeManager.TEXT_MAIN);
-        panel.add(title, BorderLayout.NORTH);
+        header.add(title, BorderLayout.WEST);
 
-        JPanel content = new JPanel(new GridLayout(2, 2, 15, 15));
-        content.setOpaque(false);
-
-        JPanel cardMovies = createCard("TỔNG SỐ PHIM", lblMovies, () -> {
-            if (tabSwitchCallback != null) tabSwitchCallback.accept(0);
-        });
-        JPanel cardShowtimes = createCard("TỔNG SUẤT CHIẾU", lblShowtimes, () -> {
-            if (tabSwitchCallback != null) tabSwitchCallback.accept(1);
-        });
-        JPanel cardBookings = createCard("TỔNG SỐ VÉ ĐÃ ĐẶT", lblBookings, this::showTicketDetailView);
-        JPanel cardRevenue = createCard("TỔNG DOANH THU", lblRevenue, this::showRevenueDetailView);
-
-        content.add(cardMovies);
-        content.add(cardShowtimes);
-        content.add(cardBookings);
-        content.add(cardRevenue);
-
-        panel.add(content, BorderLayout.CENTER);
-
-        JButton btnRefresh = new JButton("LÀM MỚI DỮ LIỆU");
+        JButton btnRefresh = new JButton("Lam moi du lieu");
         ThemeManager.stylePrimaryButton(btnRefresh);
-        btnRefresh.setPreferredSize(new Dimension(0, 40));
+        btnRefresh.setPreferredSize(new Dimension(170, 40));
         btnRefresh.addActionListener(e -> loadStatistics());
+        header.add(btnRefresh, BorderLayout.EAST);
 
-        JPanel southPanel = new JPanel(new BorderLayout());
-        southPanel.setOpaque(false);
-        southPanel.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
-        southPanel.add(btnRefresh, BorderLayout.CENTER);
-        panel.add(southPanel, BorderLayout.SOUTH);
+        panel.add(header, BorderLayout.NORTH);
+
+        dashboardContent.setLayout(new BoxLayout(dashboardContent, BoxLayout.Y_AXIS));
+        dashboardContent.setOpaque(false);
+        dashboardContent.setBorder(new EmptyBorder(4, 2, 10, 2));
+
+        JScrollPane scroll = new JScrollPane(dashboardContent);
+        scroll.setBorder(null);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.getVerticalScrollBar().setUnitIncrement(18);
+
+        panel.add(scroll, BorderLayout.CENTER);
 
         return panel;
     }
 
+    private JPanel createOverviewCards() {
+        JPanel cards = new JPanel(new GridLayout(1, 4, 16, 0));
+        cards.setOpaque(false);
+        cards.setMaximumSize(new Dimension(Integer.MAX_VALUE, 145));
+
+        cards.add(createCard("TONG SO PHIM", lblMovies, () -> {
+            if (tabSwitchCallback != null) tabSwitchCallback.accept(0);
+        }));
+
+        cards.add(createCard("TONG SUAT CHIEU", lblShowtimes, () -> {
+            if (tabSwitchCallback != null) tabSwitchCallback.accept(1);
+        }));
+
+        cards.add(createCard("TONG VE DA DAT", lblBookings,
+                this::showTicketDetailView));
+
+        cards.add(createCard("TONG DOANH THU", lblRevenue,
+                this::showRevenueDetailView));
+
+        return cards;
+    }
+
     private JPanel createCard(String title, JLabel valueLabel, Runnable onClick) {
-        JPanel card = new JPanel(new BorderLayout(5, 10));
+        JPanel card = new JPanel(new BorderLayout(5, 12));
         card.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(ThemeManager.BORDER_C),
-                BorderFactory.createEmptyBorder(20, 10, 20, 10)
-        ));
+                new EmptyBorder(20, 12, 20, 12)));
         card.setBackground(ThemeManager.SUBTLE_BG);
         card.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
         JLabel titleLabel = new JLabel(title, JLabel.CENTER);
-        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
         titleLabel.setForeground(ThemeManager.TEXT_SUB);
 
-        valueLabel.setFont(new Font("Segoe UI", Font.BOLD, 42));
+        valueLabel.setFont(new Font("Segoe UI", Font.BOLD, 32));
         valueLabel.setForeground(ThemeManager.ACCENT);
 
         card.add(titleLabel, BorderLayout.NORTH);
         card.add(valueLabel, BorderLayout.CENTER);
 
-        MouseAdapter ma = new MouseAdapter() {
+        MouseAdapter listener = new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 onClick.run();
             }
+
             @Override
             public void mouseEntered(MouseEvent e) {
                 card.setBackground(ThemeManager.BORDER_C);
             }
+
             @Override
             public void mouseExited(MouseEvent e) {
                 card.setBackground(ThemeManager.SUBTLE_BG);
             }
         };
-        card.addMouseListener(ma);
-        titleLabel.addMouseListener(ma);
-        valueLabel.addMouseListener(ma);
+
+        card.addMouseListener(listener);
+        titleLabel.addMouseListener(listener);
+        valueLabel.addMouseListener(listener);
 
         return card;
     }
 
-    // ================= CHI TIET: so ve theo phim =================
+    private void updateDashboard(List<StatisticsDAO.MovieStat> bookings,
+                                 List<StatisticsDAO.MovieStat> revenue) {
+
+        dashboardContent.removeAll();
+
+        JPanel cards = createOverviewCards();
+        dashboardContent.add(cards);
+        dashboardContent.add(Box.createVerticalStrut(22));
+
+        JLabel chartTitle = createSectionTitle("BIEU DO THONG KE THEO PHIM");
+        dashboardContent.add(chartTitle);
+        dashboardContent.add(Box.createVerticalStrut(10));
+
+        JPanel charts = new JPanel(new GridLayout(1, 2, 16, 0));
+        charts.setOpaque(false);
+        charts.setPreferredSize(new Dimension(1000, 290));
+        charts.setMaximumSize(new Dimension(Integer.MAX_VALUE, 290));
+
+        charts.add(createChartCard("SO VE DA DAT THEO PHIM",
+                bookings, "ve"));
+
+        charts.add(createChartCard("DOANH THU THEO PHIM",
+                revenue, "VND"));
+
+        dashboardContent.add(charts);
+        dashboardContent.add(Box.createVerticalStrut(22));
+
+        dashboardContent.add(createSectionTitle("BANG XEP HANG PHIM"));
+        dashboardContent.add(Box.createVerticalStrut(10));
+
+        JTable table = buildOverviewTable(bookings, revenue);
+        JScrollPane tableScroll = new JScrollPane(table);
+        tableScroll.setBorder(BorderFactory.createLineBorder(ThemeManager.BORDER_C));
+        tableScroll.setPreferredSize(new Dimension(1000, 260));
+        tableScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 260));
+
+        dashboardContent.add(tableScroll);
+
+        dashboardContent.revalidate();
+        dashboardContent.repaint();
+    }
+
+    private JLabel createSectionTitle(String text) {
+        JLabel label = new JLabel(text);
+        label.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        label.setForeground(ThemeManager.TEXT_MAIN);
+        return label;
+    }
+
+    private JPanel createChartCard(String title,
+                                   List<StatisticsDAO.MovieStat> stats,
+                                   String unit) {
+
+        JPanel card = new JPanel(new BorderLayout(0, 8));
+        card.setBackground(ThemeManager.SUBTLE_BG);
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(ThemeManager.BORDER_C),
+                new EmptyBorder(12, 12, 12, 12)));
+
+        JLabel heading = new JLabel(title);
+        heading.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        heading.setForeground(ThemeManager.TEXT_SUB);
+
+        card.add(heading, BorderLayout.NORTH);
+
+        BarChartPanel chart = new BarChartPanel(stats, unit);
+        JScrollPane scroll = new JScrollPane(chart);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(ThemeManager.SUBTLE_BG);
+        scroll.getVerticalScrollBar().setUnitIncrement(15);
+
+        card.add(scroll, BorderLayout.CENTER);
+        return card;
+    }
+
+    // ================= BANG XEP HANG TONG QUAN =================
+
+    private JTable buildOverviewTable(
+            List<StatisticsDAO.MovieStat> bookings,
+            List<StatisticsDAO.MovieStat> revenue) {
+
+        Map<String, BigDecimal> bookingMap = new LinkedHashMap<>();
+        Map<String, BigDecimal> revenueMap = new LinkedHashMap<>();
+
+        for (StatisticsDAO.MovieStat stat : bookings) {
+            bookingMap.put(stat.getTitle(), stat.getValue());
+        }
+
+        for (StatisticsDAO.MovieStat stat : revenue) {
+            revenueMap.put(stat.getTitle(), stat.getValue());
+        }
+
+        List<String> titles = new ArrayList<>(bookingMap.keySet());
+        for (String title : revenueMap.keySet()) {
+            if (!titles.contains(title)) {
+                titles.add(title);
+            }
+        }
+
+        titles.sort((a, b) ->
+                revenueMap.getOrDefault(b, BigDecimal.ZERO)
+                        .compareTo(revenueMap.getOrDefault(a, BigDecimal.ZERO)));
+
+        DefaultTableModel model = new DefaultTableModel(
+                new String[]{"Hang", "Ten phim", "So ve da dat", "Doanh thu (VND)"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        int rank = 1;
+        for (String title : titles) {
+            model.addRow(new Object[]{
+                    rank++,
+                    title,
+                    NF.format(bookingMap.getOrDefault(title, BigDecimal.ZERO)),
+                    NF.format(revenueMap.getOrDefault(title, BigDecimal.ZERO))
+            });
+        }
+
+        JTable table = new JTable(model);
+        table.setRowHeight(34);
+        table.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        table.setFillsViewportHeight(true);
+        table.setSelectionBackground(ThemeManager.BORDER_C);
+        table.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
+        table.getTableHeader().setReorderingAllowed(false);
+
+        DefaultTableCellRenderer center = new DefaultTableCellRenderer();
+        center.setHorizontalAlignment(SwingConstants.CENTER);
+
+        table.getColumnModel().getColumn(0).setCellRenderer(center);
+        table.getColumnModel().getColumn(2).setCellRenderer(center);
+        table.getColumnModel().getColumn(3).setCellRenderer(center);
+
+        table.getColumnModel().getColumn(0).setPreferredWidth(70);
+        table.getColumnModel().getColumn(1).setPreferredWidth(450);
+        table.getColumnModel().getColumn(2).setPreferredWidth(180);
+        table.getColumnModel().getColumn(3).setPreferredWidth(220);
+
+        return table;
+    }
+
+    // ================= MAN HINH CHI TIET =================
 
     private void showTicketDetailView() {
-        List<StatisticsDAO.MovieStat> stats = statisticsDAO.getBookingsPerMovie();
-        int total = statisticsDAO.getTotalBookings();
-        String topTitle = stats.isEmpty() ? "—" : stats.get(0).getTitle();
-        String topVal = stats.isEmpty() ? "Chưa có vé" : NF.format(stats.get(0).getValue()) + " vé";
+        List<StatisticsDAO.MovieStat> stats =
+                statisticsDAO.getBookingsPerMovie();
 
-        JPanel detail = buildDetailView("THỐNG KÊ SỐ VÉ THEO PHIM",
-                "",
-                new String[]{"TỔNG SỐ VÉ", NF.format(total) + " vé", "Chỉ tính vé CONFIRMED"},
-                new String[]{"PHIM CAO NHẤT", topTitle, topVal},
-                "Số vé", " vé", stats);
+        int total = statisticsDAO.getTotalBookings();
+
+        String topTitle = stats.isEmpty() ? "---" : stats.get(0).getTitle();
+        String topValue = stats.isEmpty()
+                ? "Chua co ve"
+                : NF.format(stats.get(0).getValue()) + " ve";
+
+        JPanel detail = buildDetailView(
+                "THONG KE SO VE THEO PHIM",
+                new String[]{"TONG SO VE", NF.format(total) + " ve",
+                        "Chi tinh ve CONFIRMED"},
+                new String[]{"PHIM CAO NHAT", topTitle, topValue},
+                "So ve", " ve", stats);
+
         showDetailCard(detail, "DETAIL_TICKETS");
     }
 
     private void showRevenueDetailView() {
-        List<StatisticsDAO.MovieStat> stats = statisticsDAO.getRevenuePerMovie();
-        BigDecimal total = statisticsDAO.getTotalRevenue();
-        String topTitle = stats.isEmpty() ? "—" : stats.get(0).getTitle();
-        String topVal = stats.isEmpty() ? "Chưa có doanh thu" : NF.format(stats.get(0).getValue()) + " VND";
+        List<StatisticsDAO.MovieStat> stats =
+                statisticsDAO.getRevenuePerMovie();
 
-        JPanel detail = buildDetailView("THỐNG KÊ DOANH THU THEO PHIM",
-                "",
-                new String[]{"TỔNG DOANH THU", NF.format(total) + " VND", "Từ vé CONFIRMED"},
-                new String[]{"PHIM CAO NHẤT", topTitle, topVal},
+        BigDecimal total = statisticsDAO.getTotalRevenue();
+
+        String topTitle = stats.isEmpty() ? "---" : stats.get(0).getTitle();
+        String topValue = stats.isEmpty()
+                ? "Chua co doanh thu"
+                : NF.format(stats.get(0).getValue()) + " VND";
+
+        JPanel detail = buildDetailView(
+                "THONG KE DOANH THU THEO PHIM",
+                new String[]{"TONG DOANH THU", NF.format(total) + " VND",
+                        "Tu ve CONFIRMED"},
+                new String[]{"PHIM CAO NHAT", topTitle, topValue},
                 "Doanh thu", " VND", stats);
+
         showDetailCard(detail, "DETAIL_REVENUE");
     }
 
-    private void showDetailCard(JPanel detail, String cardKey) {
-        containerPanel.add(detail, cardKey);
-        CardLayout cl = (CardLayout) containerPanel.getLayout();
-        cl.show(containerPanel, cardKey);
+    private void showDetailCard(JPanel detail, String key) {
+        containerPanel.add(detail, key);
+        ((CardLayout) containerPanel.getLayout()).show(containerPanel, key);
     }
 
-    /** Xuong khung chung cho 2 man hinh chi tiet: header + KPI + bieu do + bang xep hang. */
-    private JPanel buildDetailView(String headerTitle, String subtitle,
-                                   String[] kpi1, String[] kpi2,
-                                   String valueCaption, String unit,
+    private JPanel buildDetailView(String title,
+                                   String[] kpi1,
+                                   String[] kpi2,
+                                   String caption,
+                                   String unit,
                                    List<StatisticsDAO.MovieStat> stats) {
+
         JPanel detail = new JPanel(new BorderLayout(14, 14));
         detail.setBackground(ThemeManager.PANEL_BG);
         detail.setBorder(new EmptyBorder(14, 14, 14, 14));
 
-        // --- Header ---
-        JPanel header = new JPanel(new BorderLayout(8, 0));
+        JPanel header = new JPanel(new BorderLayout());
         header.setOpaque(false);
-        JPanel titles = new JPanel(new GridLayout(2, 1, 0, 4));
-        titles.setOpaque(false);
-        JLabel lblTitle = new JLabel(headerTitle);
-        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 20));
-        lblTitle.setForeground(ThemeManager.TEXT_MAIN);
-        JLabel lblSub = new JLabel(subtitle);
-        lblSub.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        lblSub.setForeground(ThemeManager.TEXT_SUB);
-        titles.add(lblTitle);
-        titles.add(lblSub);
-        header.add(titles, BorderLayout.WEST);
 
-        JButton btnBack = new JButton("Quay lại tổng quan");
+        JLabel heading = new JLabel(title);
+        heading.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        heading.setForeground(ThemeManager.TEXT_MAIN);
+        header.add(heading, BorderLayout.WEST);
+
+        JButton btnBack = new JButton("Quay lai tong quan");
         ThemeManager.styleButton(btnBack);
-        btnBack.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        btnBack.addActionListener(e -> ((CardLayout) containerPanel.getLayout()).show(containerPanel, "MAIN"));
+        btnBack.addActionListener(e ->
+                ((CardLayout) containerPanel.getLayout()).show(containerPanel, "MAIN"));
+
         header.add(btnBack, BorderLayout.EAST);
         detail.add(header, BorderLayout.NORTH);
 
-        // --- Hang KPI: 2 the so lieu ---
-        JPanel kpiRow = new JPanel(new GridLayout(1, 2, 14, 0));
-        kpiRow.setOpaque(false);
-        kpiRow.add(kpiCard(kpi1));
-        kpiRow.add(kpiCard(kpi2));
+        JPanel center = new JPanel(new BorderLayout(0, 14));
+        center.setOpaque(false);
 
-        // --- Phan giua: Bieu do (tren) + Bang xep hang (duoi) ---
+        JPanel kpis = new JPanel(new GridLayout(1, 2, 14, 0));
+        kpis.setOpaque(false);
+        kpis.add(kpiCard(kpi1));
+        kpis.add(kpiCard(kpi2));
+
+        center.add(kpis, BorderLayout.NORTH);
+
         JPanel body = new JPanel(new BorderLayout(0, 10));
         body.setOpaque(false);
 
-        body.add(chartSection(valueCaption, stats), BorderLayout.NORTH);
+        body.add(createChartCard("BIEU DO SO SANH", stats, unit),
+                BorderLayout.NORTH);
 
-        JTable rankTable = buildRankingTable(stats, unit, valueCaption);
-        JScrollPane tableScroll = new JScrollPane(rankTable);
-        tableScroll.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(ThemeManager.BORDER_C),
-                new EmptyBorder(5, 0, 0, 0)));
+        JTable table = buildRankingTable(stats, unit, caption);
+        JScrollPane tableScroll = new JScrollPane(table);
+        tableScroll.setBorder(BorderFactory.createLineBorder(ThemeManager.BORDER_C));
         body.add(tableScroll, BorderLayout.CENTER);
 
-        JPanel center = new JPanel(new BorderLayout(0, 14));
-        center.setOpaque(false);
-        center.add(kpiRow, BorderLayout.NORTH);
         center.add(body, BorderLayout.CENTER);
         detail.add(center, BorderLayout.CENTER);
 
         return detail;
     }
 
-    /** The KPI: nhan (phu) + gia tri (lon, nen do card) + dong phu. */
     private JComponent kpiCard(String[] parts) {
         JPanel card = new JPanel(new GridLayout(3, 1, 0, 4));
         card.setBackground(ThemeManager.SUBTLE_BG);
-        card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(ThemeManager.BORDER_C),
-                new EmptyBorder(14, 18, 14, 18)));
+        card.setBorder(new EmptyBorder(14, 18, 14, 18));
 
-        JLabel lblName = new JLabel(parts[0]);
-        lblName.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        lblName.setForeground(ThemeManager.TEXT_SUB);
+        JLabel name = new JLabel(parts[0]);
+        name.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        name.setForeground(ThemeManager.TEXT_SUB);
 
-        JLabel lblValue = new JLabel(parts[1]);
-        lblValue.setFont(new Font("Segoe UI", Font.BOLD, 30));
-        lblValue.setForeground(ThemeManager.ACCENT);
-        lblValue.setVerticalAlignment(SwingConstants.TOP);
+        JLabel value = new JLabel(parts[1]);
+        value.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        value.setForeground(ThemeManager.ACCENT);
 
-        JLabel lblSub = new JLabel(parts[2]);
-        lblSub.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        lblSub.setForeground(ThemeManager.TEXT_SUB);
+        JLabel sub = new JLabel(parts[2]);
+        sub.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        sub.setForeground(ThemeManager.TEXT_SUB);
 
-        card.add(lblName);
-        card.add(lblValue);
-        card.add(lblSub);
+        card.add(name);
+        card.add(value);
+        card.add(sub);
+
         return card;
     }
 
-    /** Biu do: thanh ngang theo thu giam dan, phim dau co mau nen do. */
-    private JComponent chartSection(String caption, List<StatisticsDAO.MovieStat> stats) {
-        JPanel sec = new JPanel(new BorderLayout(0, 4));
-        sec.setOpaque(false);
-        if (!stats.isEmpty()) {
-            JLabel lblCap = new JLabel("BIỂU ĐỒ SO SÁNH");
-            lblCap.setFont(new Font("Segoe UI", Font.BOLD, 12));
-            lblCap.setForeground(ThemeManager.TEXT_SUB);
-            sec.add(lblCap, BorderLayout.NORTH);
-        }
+    private JTable buildRankingTable(List<StatisticsDAO.MovieStat> stats,
+                                     String unit,
+                                     String caption) {
 
-        BarChartPanel chart = new BarChartPanel(stats, caption.contains("Doanh") ? " VND" : " vé");
-        JScrollPane scroll = new JScrollPane(chart,
-                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-        // Thu gon vung hien thi bieu do: hang bar ngan lai, khoi nho hon
-        scroll.setPreferredSize(new Dimension(0, stats.isEmpty() ? 60 : Math.min(150, stats.size() * 30 + 20)));
-        scroll.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(ThemeManager.BORDER_C),
-                new EmptyBorder(6, 8, 6, 8)));
-        sec.add(scroll, BorderLayout.CENTER);
-        return sec;
-    }
-
-    /** Bang xep hang: Hạng | Ten phim | So vé/Doanh thu. Dong dau co mau nen rieng. */
-    private JTable buildRankingTable(List<StatisticsDAO.MovieStat> stats, String unit, String caption) {
-        String[] cols = {"Hạng", "Tên phim", caption + (unit.contains("VND") ? " (VND)" : " (vé)")};
-        DefaultTableModel model = new DefaultTableModel(cols, 0) {
+        DefaultTableModel model = new DefaultTableModel(
+                new String[]{"Hang", "Ten phim", caption}, 0) {
             @Override
-            public boolean isCellEditable(int row, int col) {
+            public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
+
         for (int i = 0; i < stats.size(); i++) {
-            StatisticsDAO.MovieStat st = stats.get(i);
-            model.addRow(new Object[]{i + 1, st.getTitle(), NF.format(st.getValue()) + unit});
+            StatisticsDAO.MovieStat stat = stats.get(i);
+            model.addRow(new Object[]{
+                    i + 1,
+                    stat.getTitle(),
+                    NF.format(stat.getValue()) + unit
+            });
         }
 
         JTable table = new JTable(model);
@@ -298,137 +455,107 @@ public class StatisticsPanel extends JPanel {
         table.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
         table.setFillsViewportHeight(true);
 
-        // Hạng: can giua, hang 1 nen do
-        table.getColumnModel().getColumn(0).setCellRenderer(new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable t, Object v, boolean sel, boolean foc, int r, int cIdx) {
-                Component comp = super.getTableCellRendererComponent(t, v, sel, foc, r, cIdx);
-                ((JLabel) comp).setHorizontalAlignment(SwingConstants.CENTER);
-                if (r == 0) {
-                    comp.setBackground(r == 0 ? ThemeManager.SUBTLE_BG : ThemeManager.PANEL_BG);
-                    ((JLabel) comp).setFont(new Font("Segoe UI", Font.BOLD, 14));
-                    ((JLabel) comp).setForeground(ThemeManager.ACCENT);
-                }
-                return comp;
-            }
-        });
-        // Ten phim: hang 1 in dau, ten dai cat chieu "..." (ful text trong tooltip)
-        table.getColumnModel().getColumn(1).setCellRenderer(new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable t, Object v, boolean sel, boolean foc, int r, int cIdx) {
-                Component comp = super.getTableCellRendererComponent(t, ellipsis(String.valueOf(v), 52), sel, foc, r, cIdx);
-                JLabel lbl = (JLabel) comp;
-                lbl.setToolTipText(String.valueOf(v));
-                if (r == 0) {
-                    lbl.setFont(new Font("Segoe UI", Font.BOLD, 13));
-                    lbl.setForeground(ThemeManager.TEXT_MAIN);
-                    comp.setBackground(ThemeManager.SUBTLE_BG);
-                }
-                return comp;
-            }
-        });
-        // So lieu: can giua, hang 1 nen do
-        table.getColumnModel().getColumn(2).setCellRenderer(new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable t, Object v, boolean sel, boolean foc, int r, int cIdx) {
-                Component comp = super.getTableCellRendererComponent(t, v, sel, foc, r, cIdx);
-                ((JLabel) comp).setHorizontalAlignment(SwingConstants.CENTER);
-                if (r == 0) {
-                    ((JLabel) comp).setFont(new Font("Segoe UI", Font.BOLD, 13));
-                    ((JLabel) comp).setForeground(ThemeManager.ACCENT);
-                    comp.setBackground(ThemeManager.SUBTLE_BG);
-                }
-                return comp;
-            }
-        });
+        DefaultTableCellRenderer center = new DefaultTableCellRenderer();
+        center.setHorizontalAlignment(SwingConstants.CENTER);
 
-        // Do rong cot tuong doi
-        table.getColumnModel().getColumn(0).setPreferredWidth(56);
-        table.getColumnModel().getColumn(1).setPreferredWidth(420);
-        table.getColumnModel().getColumn(2).setPreferredWidth(220);
-        table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        table.getColumnModel().getColumn(0).setCellRenderer(center);
+        table.getColumnModel().getColumn(2).setCellRenderer(center);
 
         return table;
     }
 
-    private static String ellipsis(String s, int max) {
-        return s.length() <= max ? s : s.substring(0, Math.max(0, max - 1)) + "…";
-    }
+    // ================= BIEU DO THANH NGANG =================
 
-    /**
-     * Bieu do thanh ngang ve bang Java2D:
-     * nhan phim ben trai, thanh tir trai sang phai (phim dau nen do), so lieu can phai.
-     */
     private static class BarChartPanel extends JPanel {
+
         private final List<StatisticsDAO.MovieStat> stats;
         private final String unit;
 
         BarChartPanel(List<StatisticsDAO.MovieStat> stats, String unit) {
             this.stats = stats;
             this.unit = unit;
-            setBackground(ThemeManager.BACKGROUND);
             setOpaque(true);
+            setBackground(ThemeManager.SUBTLE_BG);
         }
 
         @Override
         public Dimension getPreferredSize() {
-            int rowH = 30, pad = 10;
-            int h = stats.isEmpty() ? 60 : pad * 2 + stats.size() * rowH;
-            return new Dimension(0, h);
+            int height = Math.max(190, stats.size() * 38 + 20);
+            return new Dimension(650, height);
         }
 
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
+
             Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON);
 
             if (stats.isEmpty()) {
+                g2.setFont(new Font("Segoe UI", Font.PLAIN, 14));
                 g2.setColor(ThemeManager.TEXT_SUB);
-                g2.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-                g2.drawString("Chưa có dữ liệu vé đã xác nhận", 16, 34);
+                g2.drawString("Chua co du lieu thong ke", 18, 45);
                 g2.dispose();
                 return;
             }
 
-            int labelW = 340, valueW = 130, pad = 10, rowH = 30;
-            int barX = labelW + 8;
-            int barW = Math.max(60, getWidth() - barX - valueW - pad);
-            int max = 1;
-            for (StatisticsDAO.MovieStat s : stats) {
-                int v = s.getValue().intValue();
-                if (v > max) max = v;
+            BigDecimal max = BigDecimal.ZERO;
+            for (StatisticsDAO.MovieStat stat : stats) {
+                if (stat.getValue().compareTo(max) > 0) {
+                    max = stat.getValue();
+                }
             }
 
-            g2.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+            int labelWidth = 170;
+            int valueWidth = 115;
+            int barX = labelWidth + 8;
+            int barWidth = Math.max(40,
+                    getWidth() - barX - valueWidth - 15);
+
             for (int i = 0; i < stats.size(); i++) {
-                StatisticsDAO.MovieStat s = stats.get(i);
-                int y = pad + i * rowH;
-                int barH = 14;
-                int by = y + (rowH - barH) / 2;
+                StatisticsDAO.MovieStat stat = stats.get(i);
 
-                // Nhan phim (cat chieu neu dai)
-                g2.setColor(i == 0 ? ThemeManager.TEXT_MAIN : ThemeManager.TEXT_SUB);
-                g2.setFont(new Font("Segoe UI", i == 0 ? Font.BOLD : Font.PLAIN, 13));
-                g2.drawString(ellipsis(s.getTitle(), 44), 12, y + rowH / 2 + 5);
+                int y = 12 + i * 38;
+                int barHeight = 17;
 
-                // Thanh
-                int barLen = s.getValue().intValue() == 0 ? 2 : Math.max(8, s.getValue().intValue() * barW / max);
-                g2.setColor(i == 0 ? ThemeManager.ACCENT : new Color(0x3B404B)); // phim dau nen do, con lai trung tinh
-                g2.fillRoundRect(barX, by, barLen, barH, 8, 8);
+                g2.setFont(new Font("Segoe UI",
+                        i == 0 ? Font.BOLD : Font.PLAIN, 12));
+                g2.setColor(ThemeManager.TEXT_MAIN);
 
-                // So lieu ben phai thanh
-                String val = NF.format(s.getValue()) + unit;
-                g2.setColor(i == 0 ? ThemeManager.TEXT_MAIN : ThemeManager.TEXT_SUB);
-                g2.setFont(new Font("Segoe UI", i == 0 ? Font.BOLD : Font.PLAIN, 13));
-                int tx = barX + barLen + 10;
-                int tw = g2.getFontMetrics().stringWidth(val);
-                if (tx + tw > getWidth() - 6) tx = Math.max(barX, getWidth() - valueW); // neu thanh qua dai: dat so ngoai cung phai
-                g2.drawString(val, tx, y + rowH / 2 + 5);
+                String name = stat.getTitle();
+                if (name.length() > 22) {
+                    name = name.substring(0, 21) + "...";
+                }
+                g2.drawString(name, 5, y + 15);
+
+                double ratio = max.compareTo(BigDecimal.ZERO) == 0
+                        ? 0
+                        : stat.getValue().doubleValue() / max.doubleValue();
+
+                int length = (int) (ratio * barWidth);
+                if (stat.getValue().compareTo(BigDecimal.ZERO) > 0) {
+                    length = Math.max(5, length);
+                }
+
+                g2.setColor(i == 0
+                        ? ThemeManager.ACCENT
+                        : new Color(0x667085));
+
+                g2.fillRoundRect(barX, y, length, barHeight, 8, 8);
+
+                g2.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+                g2.setColor(ThemeManager.TEXT_MAIN);
+
+                String value = NF.format(stat.getValue()) + " " + unit;
+                g2.drawString(value, barX + barWidth + 8, y + 14);
             }
+
             g2.dispose();
         }
     }
+
+    // ================= LAM MOI DU LIEU =================
 
     private void loadStatistics() {
         int totalMovies = statisticsDAO.getTotalMovies();
@@ -436,12 +563,17 @@ public class StatisticsPanel extends JPanel {
         int totalBookings = statisticsDAO.getTotalBookings();
         BigDecimal totalRevenue = statisticsDAO.getTotalRevenue();
 
-        NumberFormat numberFormat =
-                NumberFormat.getIntegerInstance(new Locale("vi", "VN"));
+        lblMovies.setText(NF.format(totalMovies));
+        lblShowtimes.setText(NF.format(totalShowtimes));
+        lblBookings.setText(NF.format(totalBookings));
+        lblRevenue.setText(NF.format(totalRevenue) + " VND");
 
-        lblMovies.setText(numberFormat.format(totalMovies));
-        lblShowtimes.setText(numberFormat.format(totalShowtimes));
-        lblBookings.setText(numberFormat.format(totalBookings));
-        lblRevenue.setText(numberFormat.format(totalRevenue) + " VND");
+        List<StatisticsDAO.MovieStat> bookings =
+                statisticsDAO.getBookingsPerMovie();
+
+        List<StatisticsDAO.MovieStat> revenue =
+                statisticsDAO.getRevenuePerMovie();
+
+        updateDashboard(bookings, revenue);
     }
 }
