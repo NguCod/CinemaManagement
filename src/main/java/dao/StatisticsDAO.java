@@ -40,9 +40,9 @@ public class StatisticsDAO {
         return 0;
     }
 
-    /** Tong so ve da dat. */
+    /** Tong so ve da dat (chi tinh ve status='CONFIRMED', loai ve da huy). */
     public int getTotalBookings() {
-        String sql = "SELECT COUNT(*) FROM bookings";
+        String sql = "SELECT COUNT(*) FROM bookings WHERE status = 'CONFIRMED'";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
@@ -53,9 +53,9 @@ public class StatisticsDAO {
         return 0;
     }
 
-    /** Tong doanh thu (Tong so ve * gia ve cua tung suat chieu). */
+    /** Tong doanh thu (chi tinh ve status='CONFIRMED', loai ve da huy). */
     public BigDecimal getTotalRevenue() {
-        String sql = "SELECT SUM(st.price) FROM bookings b JOIN showtimes st ON b.showtime_id = st.showtime_id";
+        String sql = "SELECT SUM(st.price) FROM bookings b JOIN showtimes st ON b.showtime_id = st.showtime_id WHERE b.status = 'CONFIRMED'";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {

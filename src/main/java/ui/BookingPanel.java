@@ -37,8 +37,8 @@ public class BookingPanel extends JPanel {
     private final JLabel lblSeatStatus = new JLabel(" ");
     private final JTextField txtCustomerName = new JTextField(18);
     private final JTextField txtCustomerPhone = new JTextField(18);
-    private final JButton btnBook = new JButton("XAC NHAN DAT VE");
-    private final JButton btnRefresh = new JButton("Tai lai suat chieu");
+    private final JButton btnBook = new JButton("XÁC NHẬN ĐẶT VÉ");
+    private final JButton btnRefresh = new JButton("Tải lại suất chiếu");
 
     private final List<JButton> seatButtons = new ArrayList<>();
     private String selectedSeat;
@@ -62,11 +62,11 @@ public class BookingPanel extends JPanel {
         JPanel header = new JPanel(new BorderLayout(8, 8));
         header.setOpaque(false);
 
-        JLabel title = new JLabel("Äáº¶T VÃ‰ XEM PHIM");
+        JLabel title = new JLabel("ĐẶT VÉ XEM PHIM");
         title.setFont(new Font("Segoe UI", Font.BOLD, 25));
         title.setForeground(CINEMA_ACCENT);
 
-        JLabel subtitle = new JLabel("Chá»n suáº¥t chiáº¿u, chá»n gháº¿ vÃ  nháº­p thÃ´ng tin khÃ¡ch hÃ ng");
+        JLabel subtitle = new JLabel("Chọn suất chiếu, chọn ghế và nhập thông tin khách hàng");
         subtitle.setForeground(CINEMA_TEXT_SUB);
 
         JPanel titleBox = new JPanel();
@@ -78,7 +78,7 @@ public class BookingPanel extends JPanel {
 
         JPanel selector = new JPanel(new BorderLayout(10, 0));
         selector.setOpaque(false);
-        JLabel showtimeLabel = new JLabel("SUáº¤T CHIáº¾U:");
+        JLabel showtimeLabel = new JLabel("SUẤT CHIẾU:");
         showtimeLabel.setFont(showtimeLabel.getFont().deriveFont(Font.BOLD));
         cboShowtimes.setPreferredSize(new Dimension(650, 38));
         cboShowtimes.addActionListener(e -> {
@@ -107,7 +107,7 @@ public class BookingPanel extends JPanel {
                 BorderFactory.createLineBorder(CINEMA_BORDER),
                 new EmptyBorder(14, 14, 14, 14)));
 
-        JLabel screen = new JLabel("MÃ€N HÃŒNH", JLabel.CENTER);
+        JLabel screen = new JLabel("MÀN HÌNH", JLabel.CENTER);
         screen.setOpaque(true);
         screen.setBackground(new Color(65, 70, 82));
         screen.setForeground(Color.WHITE);
@@ -143,7 +143,7 @@ public class BookingPanel extends JPanel {
                 button.setOpaque(true);
                 button.setBorder(BorderFactory.createLineBorder(CINEMA_BORDER));
                 button.setPreferredSize(new Dimension(54, 42));
-                button.setToolTipText("Gháº¿ " + seat);
+                button.setToolTipText("Ghế " + seat);
                 button.addActionListener(e -> selectSeat(seat));
                 seatButtons.add(button);
                 seatPanel.add(button);
@@ -156,9 +156,9 @@ public class BookingPanel extends JPanel {
     private JComponent createLegend() {
         JPanel legend = new JPanel(new FlowLayout(FlowLayout.CENTER, 22, 4));
         legend.setOpaque(false);
-        legend.add(legendItem(SEAT_FREE, "CÃ²n trá»‘ng"));
-        legend.add(legendItem(SEAT_SELECTED, "Äang chá»n"));
-        legend.add(legendItem(SEAT_BOOKED, "ÄÃ£ Ä‘áº·t"));
+        legend.add(legendItem(SEAT_FREE, "Còn trống"));
+        legend.add(legendItem(SEAT_SELECTED, "Đang chọn"));
+        legend.add(legendItem(SEAT_BOOKED, "Đã đặt"));
         return legend;
     }
 
@@ -183,23 +183,23 @@ public class BookingPanel extends JPanel {
                 new EmptyBorder(18, 18, 18, 18)));
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
-        JLabel heading = new JLabel("THÃ”NG TIN Äáº¶T VÃ‰");
+        JLabel heading = new JLabel("THÔNG TIN ĐẶT VÉ");
         heading.setFont(new Font("Segoe UI", Font.BOLD, 17));
         heading.setForeground(CINEMA_ACCENT);
         heading.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         panel.add(heading);
         panel.add(Box.createVerticalStrut(22));
-        panel.add(fieldLabel("Há» vÃ  tÃªn khÃ¡ch hÃ ng"));
+        panel.add(fieldLabel("Họ và tên khách hàng"));
         styleInput(txtCustomerName);
         panel.add(txtCustomerName);
         panel.add(Box.createVerticalStrut(16));
-        panel.add(fieldLabel("Sá»‘ Ä‘iá»‡n thoáº¡i"));
+        panel.add(fieldLabel("Số điện thoại"));
         styleInput(txtCustomerPhone);
         panel.add(txtCustomerPhone);
         panel.add(Box.createVerticalStrut(24));
 
-        JLabel selectedLabel = new JLabel("Gháº¿ Ä‘Ã£ chá»n:");
+        JLabel selectedLabel = new JLabel("Ghế đã chọn:");
         selectedLabel.setForeground(CINEMA_TEXT_SUB);
         panel.add(selectedLabel);
         lblSelectedSeat.setFont(new Font("Segoe UI", Font.BOLD, 22));
@@ -222,7 +222,7 @@ public class BookingPanel extends JPanel {
         panel.add(btnBook);
         panel.add(Box.createVerticalStrut(10));
 
-        JButton btnClear = new JButton("XÃ“A THÃ”NG TIN");
+        JButton btnClear = new JButton("XÓA THÔNG TIN");
         btnClear.setAlignmentX(Component.LEFT_ALIGNMENT);
         btnClear.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
         btnClear.addActionListener(e -> clearForm());
@@ -255,7 +255,7 @@ public class BookingPanel extends JPanel {
         clearSelectedSeat();
         if (showtimes.isEmpty()) {
             setSeatsEnabled(false);
-            lblSeatStatus.setText("ChÆ°a cÃ³ suáº¥t chiáº¿u hoáº·c khÃ´ng káº¿t ná»‘i Ä‘Æ°á»£c CSDL.");
+            lblSeatStatus.setText("Chưa có suất chiếu hoặc không kết nối được CSDL.");
         } else {
             cboShowtimes.setSelectedIndex(0);
             loadSeats();
@@ -272,7 +272,7 @@ public class BookingPanel extends JPanel {
         List<String> bookedSeats = bookingDAO.getBookedSeats(showtime.getShowtimeId());
         if (bookedSeats == null) {
             setSeatsEnabled(false);
-            lblSeatStatus.setText("KhÃ´ng táº£i Ä‘Æ°á»£c tráº¡ng thÃ¡i gháº¿. HÃ£y kiá»ƒm tra káº¿t ná»‘i MySQL.");
+            lblSeatStatus.setText("Không tải được trạng thái ghế. Hãy kiểm tra kết nối MySQL.");
             return;
         }
 
@@ -282,9 +282,9 @@ public class BookingPanel extends JPanel {
             button.setEnabled(!booked);
             button.setBackground(booked ? SEAT_BOOKED : SEAT_FREE);
             button.setForeground(Color.WHITE);
-            button.setToolTipText(booked ? "Gháº¿ " + seat + " Ä‘Ã£ Ä‘Æ°á»£c Ä‘áº·t" : "Gháº¿ " + seat + " cÃ²n trá»‘ng");
+            button.setToolTipText(booked ? "Ghế " + seat + " đã được đặt" : "Ghế " + seat + " còn trống");
         }
-        lblSeatStatus.setText("CÃ²n " + (seatButtons.size() - bookedSeats.size()) + "/" + seatButtons.size() + " gháº¿ trá»‘ng.");
+        lblSeatStatus.setText("Còn " + (seatButtons.size() - bookedSeats.size()) + "/" + seatButtons.size() + " ghế trống.");
         updatePrice();
     }
 
@@ -315,24 +315,24 @@ public class BookingPanel extends JPanel {
         String phone = txtCustomerPhone.getText().trim();
 
         if (showtime == null) {
-            showMessage("Vui lÃ²ng chá»n suáº¥t chiáº¿u.", JOptionPane.WARNING_MESSAGE);
+            showMessage("Vui lòng chọn suất chiếu.", JOptionPane.WARNING_MESSAGE);
             return;
         }
         if (selectedSeat == null) {
-            showMessage("Vui lÃ²ng chá»n má»™t gháº¿ cÃ²n trá»‘ng.", JOptionPane.WARNING_MESSAGE);
+            showMessage("Vui lòng chọn một ghế còn trống.", JOptionPane.WARNING_MESSAGE);
             return;
         }
         if (customerName.isEmpty()) {
-            showMessage("Vui lÃ²ng nháº­p há» vÃ  tÃªn khÃ¡ch hÃ ng.", JOptionPane.WARNING_MESSAGE);
+            showMessage("Vui lòng nhập họ và tên khách hàng.", JOptionPane.WARNING_MESSAGE);
             txtCustomerName.requestFocus();
             return;
         }
         if (customerName.length() > 100) {
-            showMessage("TÃªn khÃ¡ch hÃ ng khÃ´ng Ä‘Æ°á»£c vÆ°á»£t quÃ¡ 100 kÃ½ tá»±.", JOptionPane.WARNING_MESSAGE);
+            showMessage("Tên khách hàng không được vượt quá 100 ký tự.", JOptionPane.WARNING_MESSAGE);
             return;
         }
         if (!phone.isEmpty() && !phone.matches("[0-9+() .-]{8,20}")) {
-            showMessage("Sá»‘ Ä‘iá»‡n thoáº¡i chá»‰ gá»“m sá»‘ vÃ  cÃ¡c kÃ½ tá»± + ( ) . -, Ä‘á»™ dÃ i 8â€“20 kÃ½ tá»±.", JOptionPane.WARNING_MESSAGE);
+            showMessage("Số điện thoại chỉ gồm số và các ký tự + ( ) . -, độ dài 8–20 ký tự.", JOptionPane.WARNING_MESSAGE);
             txtCustomerPhone.requestFocus();
             return;
         }
@@ -353,12 +353,12 @@ public class BookingPanel extends JPanel {
             loadSeats();
             txtCustomerName.setText("");
             txtCustomerPhone.setText("");
-            showMessage("Äáº·t vÃ© thÃ nh cÃ´ng!\nGháº¿: " + booked + "\nPhim: "
+            showMessage("Đặt vé thành công!\nGhế: " + booked + "\nPhim: "
                     + (showtime.getMovie() == null ? "" : showtime.getMovie().getTitle()),
                     JOptionPane.INFORMATION_MESSAGE);
         } else {
             loadSeats();
-            showMessage("Äáº·t vÃ© khÃ´ng thÃ nh cÃ´ng. Gháº¿ cÃ³ thá»ƒ vá»«a Ä‘Æ°á»£c ngÆ°á»i khÃ¡c Ä‘áº·t, hoáº·c káº¿t ná»‘i CSDL gáº·p lá»—i. Vui lÃ²ng kiá»ƒm tra láº¡i.",
+            showMessage("Đặt vé không thành công. Ghế có thể vừa được người khác đặt, hoặc kết nối CSDL gặp lỗi. Vui lòng kiểm tra lại.",
                     JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -366,17 +366,17 @@ public class BookingPanel extends JPanel {
     private void updatePrice() {
         Showtime showtime = (Showtime) cboShowtimes.getSelectedItem();
         if (showtime == null || showtime.getPrice() == null) {
-            lblPrice.setText("GiÃ¡ vÃ©: --");
+            lblPrice.setText("Giá vé: --");
             return;
         }
         BigDecimal price = showtime.getPrice();
         NumberFormat formatter = NumberFormat.getNumberInstance(new Locale("vi", "VN"));
-        lblPrice.setText("GiÃ¡ vÃ©: " + formatter.format(price) + " VND");
+        lblPrice.setText("Giá vé: " + formatter.format(price) + " VND");
     }
 
     private void clearSelectedSeat() {
         selectedSeat = null;
-        lblSelectedSeat.setText("ChÆ°a chá»n gháº¿");
+        lblSelectedSeat.setText("Chưa chọn ghế");
         for (JButton button : seatButtons) {
             if (button.isEnabled()) button.setBackground(SEAT_FREE);
         }
@@ -402,6 +402,6 @@ public class BookingPanel extends JPanel {
     }
 
     private void showMessage(String message, int type) {
-        JOptionPane.showMessageDialog(this, message, "Äáº·t vÃ©", type);
+        JOptionPane.showMessageDialog(this, message, "Đặt vé", type);
     }
 }
