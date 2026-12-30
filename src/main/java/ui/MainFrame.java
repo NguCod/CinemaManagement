@@ -1,11 +1,11 @@
 package ui;
 
+import ui.theme.ThemeManager;
 import javax.swing.*;
 import java.awt.*;
 
 /**
  * MainFrame - Cua so chinh cua ung dung, chua JTabbedPane gom 5 tab chuc nang.
- * Phuc vu: Tú (tích hợp giao diện chính).
  */
 public class MainFrame extends JFrame {
 
@@ -22,21 +22,66 @@ public class MainFrame extends JFrame {
     }
 
     private void initComponents() {
+        setLayout(new BorderLayout());
+
         tabbedPane = new JTabbedPane();
 
-        // Khoi tao va gan 5 panel cho 5 thanh vien
-        MoviePanel moviePanel = new MoviePanel();                      // Lân
-        ShowtimePanel showtimePanel = new ShowtimePanel();            // Quốc
-        BookingPanel bookingPanel = new BookingPanel();                // Hùng
-        BookingManagementPanel bookingMgmtPanel = new BookingManagementPanel(); // Khải
-        StatisticsPanel statsPanel = new StatisticsPanel();            // Tú
+        MoviePanel moviePanel = new MoviePanel();
+        ShowtimePanel showtimePanel = new ShowtimePanel();
+        BookingPanel bookingPanel = new BookingPanel();
+        BookingManagementPanel bookingMgmtPanel = new BookingManagementPanel();
+        StatisticsPanel statsPanel = new StatisticsPanel();
 
-        tabbedPane.addTab("🎬 Quản lý Phim (Lân)", moviePanel);
-        tabbedPane.addTab("🕒 Quản lý Suất chiếu (Quốc)", showtimePanel);
-        tabbedPane.addTab("🎟️ Đặt vé (Hùng)", bookingPanel);
-        tabbedPane.addTab("📋 Quản lý & Hủy vé (Khải)", bookingMgmtPanel);
-        tabbedPane.addTab("📊 Thống kê (Tú)", statsPanel);
+        // Gán callback chuyển tab cho Thống kê (Card 1 -> Phim, Card 2 -> Suất chiếu)
+        statsPanel.setTabSwitchCallback(idx -> tabbedPane.setSelectedIndex(idx));
 
-        add(tabbedPane, BorderLayout.CENTER);
+        // V. Đổi tên các tab (Xóa tên thành viên)
+        tabbedPane.addTab("🎬 Quản lý Phim", moviePanel);
+        tabbedPane.addTab("🕒 Quản lý Suất chiếu", showtimePanel);
+        tabbedPane.addTab("🎟️ Đặt vé", bookingPanel);
+        tabbedPane.addTab("📋 Quản lý & Hủy vé", bookingMgmtPanel);
+        tabbedPane.addTab("📊 Thống kê", statsPanel);
+
+        // VI. Nut dang xuat NOI len goc phai cua hang tab (JLayeredPane) -
+        // khong tham hang rieng, khong ep rong cho tabbedPane.
+        JLayeredPane root = new JLayeredPane();
+        root.setOpaque(false);
+        root.setLayout(null);
+        root.add(tabbedPane, JLayeredPane.DEFAULT_LAYER);
+
+        JButton btnLogout = new JButton("Đăng xuất");
+        ThemeManager.stylePrimaryButton(btnLogout);
+        btnLogout.setBackground(ThemeManager.ACCENT);
+        btnLogout.setForeground(Color.WHITE);
+        btnLogout.setFocusPainted(false);
+        btnLogout.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        btnLogout.setPreferredSize(new Dimension(110, 32));
+        btnLogout.addActionListener(e -> {
+            int confirm = JOptionPane.showConfirmDialog(
+                    this,
+                    "Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?",
+                    "Xác nhận đăng xuất",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE
+            );
+            if (confirm == JOptionPane.YES_OPTION) {
+                dispose(); // Đóng MainFrame hiện tại
+                java.awt.EventQueue.invokeLater(() -> new LoginForm().setVisible(true)); // Mở lại LoginForm
+            }
+        });
+        root.add(btnLogout, JLayeredPane.POPUP_LAYER);
+
+        // Frame khoa kich thuoc -> chi can canh lai bounds khi root thay doan
+        root.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                Dimension d = root.getSize();
+                tabbedPane.setBounds(0, 0, d.width, d.height);
+                Dimension pref = btnLogout.getPreferredSize();
+                btnLogout.setBounds(d.width - pref.width - 14, 4, pref.width, pref.height);
+            }
+        });
+
+        add(root, BorderLayout.CENTER);
     }
 }

@@ -30,7 +30,7 @@ public class MoviePanel extends javax.swing.JPanel {
 
         // Table 6 cot (Matisse sinh model mac dinh 4 cot "Title 1..4" - thay o day)
         tableModel = new DefaultTableModel(new String[]{
-                "ID", "Tên phim", "Thể loại", "Thời lượng", "Năm", "Mô tả"}, 0) {
+                "Mã phim", "Tên phim", "Thể loại", "Thời lượng", "Năm", "Mô tả"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false; // khong sua truc tiep tren bang - dung nut Sua
@@ -41,12 +41,21 @@ public class MoviePanel extends javax.swing.JPanel {
         // Do rong cot - chinh so duong sau day (vi tri: dong nay, khong phai Designer)
         // Nguyen tac: cot phai rong tuong ung ten cot - "Mo ta" > "Nam", "Ten phim" > "Thoi luong"
         // Yeu cau: Tang cot Ten phim them 30% (210 -> 273, lam tron 270), giam bot cot Mo ta (240 -> 180) de can doi
-        tblMovies.getColumnModel().getColumn(0).setPreferredWidth(50);   // ID
-        tblMovies.getColumnModel().getColumn(1).setPreferredWidth(270); // Ten phim (tang them ~30%)
-        tblMovies.getColumnModel().getColumn(2).setPreferredWidth(190); // The loai
-        tblMovies.getColumnModel().getColumn(3).setPreferredWidth(110); // Thoi luong
-        tblMovies.getColumnModel().getColumn(4).setPreferredWidth(80);  // Nam
-        tblMovies.getColumnModel().getColumn(5).setPreferredWidth(430); // Mo ta (nhan phan rong du de bang dien den bien phai)
+        tblMovies.getColumnModel().getColumn(0).setPreferredWidth(75);   // Mã phim (x3)
+        tblMovies.getColumnModel().getColumn(1).setPreferredWidth(370); // Tên phim (+70% phần tiết kiệm)
+        tblMovies.getColumnModel().getColumn(2).setPreferredWidth(190); // Thể loại
+        tblMovies.getColumnModel().getColumn(3).setPreferredWidth(110); // Thời lượng
+        tblMovies.getColumnModel().getColumn(4).setPreferredWidth(80);  // Năm
+        tblMovies.getColumnModel().getColumn(5).setPreferredWidth(380); // Mô tả
+        // Dinh dang ma phim 6 chu so, thong nhat voi cot Ma phim trong Quan ly suat chieu
+        tblMovies.getColumnModel().getColumn(0).setCellRenderer(new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public java.awt.Component getTableCellRendererComponent(javax.swing.JTable t, Object v, boolean sel, boolean foc, int row, int col) {
+                java.awt.Component c = super.getTableCellRendererComponent(t, String.format("%06d", (int) v), sel, foc, row, col);
+                if (c instanceof javax.swing.JLabel) ((javax.swing.JLabel) c).setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+                return c;
+            }
+        });
         // Gioi han cot de do rong tren co hieu luc (khong bi cot cuoi lan toan bo):
         tblMovies.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
         // .form co gap 0-114px cuoi nhom ngang (Generated Code, khong duoc dong) -> ben phai trong lo banner do.

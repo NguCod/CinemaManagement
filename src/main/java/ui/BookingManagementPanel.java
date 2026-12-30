@@ -94,6 +94,18 @@ public class BookingManagementPanel extends JPanel {
         tblBookings.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
         tblBookings.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         tblBookings.setFillsViewportHeight(true);
+        tblBookings.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        tblBookings.getColumnModel().getColumn(0).setPreferredWidth(45);   // Mã vé (giảm 70%)
+        tblBookings.getColumnModel().getColumn(1).setPreferredWidth(140);  // Khách hàng
+        tblBookings.getColumnModel().getColumn(2).setPreferredWidth(110);  // SĐT
+        tblBookings.getColumnModel().getColumn(3).setPreferredWidth(320);  // Tên phim (+70% phần tiết kiệm)
+        tblBookings.getColumnModel().getColumn(4).setPreferredWidth(100);  // Ngày chiếu
+        tblBookings.getColumnModel().getColumn(5).setPreferredWidth(80);   // Giờ
+        tblBookings.getColumnModel().getColumn(6).setPreferredWidth(70);   // Phòng
+        tblBookings.getColumnModel().getColumn(7).setPreferredWidth(60);   // Ghế
+        tblBookings.getColumnModel().getColumn(8).setPreferredWidth(100);  // Giá vé
+        tblBookings.getColumnModel().getColumn(9).setPreferredWidth(140);  // Ngày đặt
+        tblBookings.getColumnModel().getColumn(10).setPreferredWidth(110); // Trạng thái
         tblBookings.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) updateCancelButton();
         });
@@ -134,7 +146,8 @@ public class BookingManagementPanel extends JPanel {
             String room = st != null ? st.getRoomCode() : "";
             String price = st != null && st.getPrice() != null ? currency.format(st.getPrice()) + " đ" : "";
             String bookedAt = booking.getBookedAt() != null ? dateTime.format(booking.getBookedAt()) : "";
-            tableModel.addRow(new Object[]{booking.getBookingId(), booking.getCustomerName(),
+            String formattedBookingId = String.format("%03d", booking.getBookingId());
+            tableModel.addRow(new Object[]{formattedBookingId, booking.getCustomerName(),
                 booking.getCustomerPhone(), movie, showDate, startTime, room,
                 booking.getSeatNumber(), price, bookedAt, statusLabel(booking.getStatus())});
         }

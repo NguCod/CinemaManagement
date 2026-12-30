@@ -72,7 +72,7 @@ public class ShowtimePanel extends JPanel {
         panTop.add(btnRefresh);
 
         // Bang suat chieu
-        String[] columns = {"ID", "Mã phim", "Tên phim", "Mã phòng", "Ngày chiếu", "Giờ bắt đầu", "Giá vé (VND)"};
+        String[] columns = {"Mã suất", "Mã phim", "Tên phim", "Mã phòng", "Ngày chiếu", "Giờ bắt đầu", "Giá vé (VND)"};
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -81,6 +81,14 @@ public class ShowtimePanel extends JPanel {
         };
         tblShowtimes = new JTable(tableModel);
         tblShowtimes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tblShowtimes.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        tblShowtimes.getColumnModel().getColumn(0).setPreferredWidth(65);   // Mã suất
+        tblShowtimes.getColumnModel().getColumn(1).setPreferredWidth(65);   // Mã phim
+        tblShowtimes.getColumnModel().getColumn(2).setPreferredWidth(320);  // Tên phim (cộng phần tiết kiệm)
+        tblShowtimes.getColumnModel().getColumn(3).setPreferredWidth(70);   // Mã phòng (giảm 50%)
+        tblShowtimes.getColumnModel().getColumn(4).setPreferredWidth(100);  // Ngày chiếu
+        tblShowtimes.getColumnModel().getColumn(5).setPreferredWidth(90);   // Giờ bắt đầu
+        tblShowtimes.getColumnModel().getColumn(6).setPreferredWidth(120);  // Giá vé
         JScrollPane scrollPane = new JScrollPane(tblShowtimes);
 
         // Form nhap lieu + nut thao tac
@@ -96,7 +104,7 @@ public class ShowtimePanel extends JPanel {
         txtStartTime = new JTextField(); // HH:mm hoac HH:mm:ss
         txtPrice = new JTextField();
 
-        panForm.add(new JLabel("ID:"));
+        panForm.add(new JLabel("Mã suất:"));
         panForm.add(txtId);
         panForm.add(new JLabel("Chọn phim:"));
         panForm.add(cboMovie);
@@ -173,9 +181,11 @@ public class ShowtimePanel extends JPanel {
         tableModel.setRowCount(0);
         for (Showtime s : items) {
             Movie m = s.getMovie();
+            String formattedShowtimeId = String.format("%06d", s.getShowtimeId());
+            String formattedMovieId = m != null ? String.format("%06d", m.getMovieId()) : "";
             tableModel.addRow(new Object[]{
-                s.getShowtimeId(),
-                m != null ? m.getMovieId() : "",
+                formattedShowtimeId,
+                formattedMovieId,
                 m != null ? m.getTitle() : "",
                 s.getRoomCode(),
                 s.getShowDate(),
@@ -190,7 +200,7 @@ public class ShowtimePanel extends JPanel {
         if (row < 0) return;
 
         txtId.setText(String.valueOf(tableModel.getValueAt(row, 0)));
-        int movieId = Integer.parseInt(String.valueOf(tableModel.getValueAt(row, 1)));
+        int movieId = Integer.parseInt(String.valueOf(tableModel.getValueAt(row, 1)).replaceFirst("^0+", ""));
         for (int i = 0; i < cboMovie.getItemCount(); i++) {
             Movie m = cboMovie.getItemAt(i);
             if (m != null && m.getMovieId() == movieId) {

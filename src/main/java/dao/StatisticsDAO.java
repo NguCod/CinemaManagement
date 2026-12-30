@@ -1,20 +1,16 @@
 package dao;
 
 import connection.DBConnection;
-
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
-/**
- * StatisticsDAO - Truy van thong kê doanh thu, so luong ve.
- * Phuc vu: Tú (tích hợp thống kê).
- */
 public class StatisticsDAO {
 
-    /** Tong so phim trong he thong. */
     public int getTotalMovies() {
         String sql = "SELECT COUNT(*) FROM movies";
         try (Connection conn = DBConnection.getConnection();
@@ -27,7 +23,6 @@ public class StatisticsDAO {
         return 0;
     }
 
-    /** Tong so suat chieu. */
     public int getTotalShowtimes() {
         String sql = "SELECT COUNT(*) FROM showtimes";
         try (Connection conn = DBConnection.getConnection();
@@ -40,7 +35,6 @@ public class StatisticsDAO {
         return 0;
     }
 
-    /** Tong so ve da dat (chi tinh ve status='CONFIRMED', loai ve da huy). */
     public int getTotalBookings() {
         String sql = "SELECT COUNT(*) FROM bookings WHERE status = 'CONFIRMED'";
         try (Connection conn = DBConnection.getConnection();
@@ -53,7 +47,6 @@ public class StatisticsDAO {
         return 0;
     }
 
-    /** Tong doanh thu (chi tinh ve status='CONFIRMED', loai ve da huy). */
     public BigDecimal getTotalRevenue() {
         String sql = "SELECT SUM(st.price) FROM bookings b JOIN showtimes st ON b.showtime_id = st.showtime_id WHERE b.status = 'CONFIRMED'";
         try (Connection conn = DBConnection.getConnection();
@@ -67,5 +60,53 @@ public class StatisticsDAO {
             e.printStackTrace();
         }
         return BigDecimal.ZERO;
+    }
+
+    public List<MovieStat> getBookingsPerMovie() {
+        List<MovieStat> list = new ArrayList<>();
+        String sql = "SELECT m.title, COUNT(b.booking_id) as cnt " +
+                     "FROM movies m JOIN showtimes st ON m.movie_id = st.movie_id " +
+                     "JOIN bookings b ON st.showtime_id = b.showtime_id AND b.status = 'CONFIRMED' " +
+                     "GROUP BY m.movie_id, m.title ORDER BY cnt DESC";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                list.add(new MovieStat(rs.getString("title"), rs.getBigDecimal("cnt")));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    public List<MovieStat> getRevenuePerMovie() {
+        List<MovieStat> list = new ArrayList<>();
+        String sql = "SELECT m.title, SUM(st.price) as rev " +
+                     "FROM movies m JOIN showtimes st ON m.movie_id = st.movie_id " +
+                     "JOIN bookings b ON st.showtime_id = b.showtime_id AND b.status = 'CONFIRMED' " +
+                     "GROUP BY m.movie_id, m.title ORDER BY rev DESC";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                BigDecimal rev = rs.getBigDecimal("rev");
+                list.add(new MovieStat(rs.getString("title"), rev != null ? rev : BigDecimal.ZERO));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    public static class MovieStat {
+        private final String title;
+        private final BigDecimal value;
+        public MovieStat(String title, BigDecimal value) {
+            this.title = title;
+            this.value = value;
+        }
+        public String getTitle() { return title; }
+        public BigDecimal getValue() { return value; }
     }
 }
